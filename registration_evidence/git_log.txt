@@ -1,3 +1,773 @@
+commit 4734e62329f7636ad4e7ee63fac001fb67dba6a3
+tree 854b6e0f2f69262eac6be6fb8f9241beaa32a713
+parents 9c041e313f1c1eeca9b75e1029f10464d5f7af7f
+author ryanqi588-code 2026-12-03T22:13:22-08:00
+committer ryanqi588-code 2026-12-03T22:13:22-08:00
+
+    One primary claim; check the timing against the archived push log
+
+
+M	.github/workflows/tests.yml
+M	.zenodo.json
+M	CITATION.cff
+M	README.md
+M	SUPPLEMENT.md
+M	check_registrations.py
+commit 9c041e313f1c1eeca9b75e1029f10464d5f7af7f
+tree 56bffc3b587167bc1efffad74fe7260c57c03524
+parents 1465ae6c26a77962f1ce85a569a0e889ede205c4
+author ryanqi588-code 2026-12-03T22:00:55-08:00
+committer ryanqi588-code 2026-12-03T22:00:55-08:00
+
+    README: give SPH's repeat-patient share (6.3%) separately from CODE-15%'s (5.4-5.5%)
+
+
+M	README.md
+commit 1465ae6c26a77962f1ce85a569a0e889ede205c4
+tree a3bb9cf0deff97205a3dc34e7f3166576b79652a
+parents d2b7c34839854629ab2a9fe546ca70d61852bc95
+author ryanqi588-code 2026-12-03T21:48:03-08:00
+committer ryanqi588-code 2026-12-03T21:48:03-08:00
+
+    INCART: quote the per-patient rate beside the per-crop rate
+
+
+M	README.md
+M	SUPPLEMENT.md
+commit d2b7c34839854629ab2a9fe546ca70d61852bc95
+tree 0b47bce4c46f82dc9e673fb1659bcb82d66fcec7
+parents fbadf9511bf95497a60b923842cf11d2ef3ce131
+author ryanqi588-code 2026-12-03T21:42:17-08:00
+committer ryanqi588-code 2026-12-03T21:42:17-08:00
+
+    Fold counts, CV grouping, repeat patients, deployment line
+
+
+M	README.md
+M	afib_cnn.py
+commit fbadf9511bf95497a60b923842cf11d2ef3ce131
+tree afe2621dc323592fac67e8bca6af53cac98cbbfc
+parents d1e13d7b678ca65107977930842d7ecb5a0c2bf7
+author ryanqi588-code 2026-12-03T21:40:50-08:00
+committer ryanqi588-code 2026-12-03T21:40:50-08:00
+
+    README: don't overclaim for the same-data CNN
+
+
+M	README.md
+commit d1e13d7b678ca65107977930842d7ecb5a0c2bf7
+tree 832e88f965c16d11e7fe44db784ec52a19c74fa6
+parents b1b569b145cbe55b1c2306b1bc3c2b107d28de5e
+author ryanqi588-code 2026-12-03T21:37:40-08:00
+committer ryanqi588-code 2026-12-03T21:37:40-08:00
+
+    README: prior work on feature-based AF detection; missing references
+
+
+M	README.md
+commit b1b569b145cbe55b1c2306b1bc3c2b107d28de5e
+tree c17de255b8edac85c53256bfd0e97a5355f55a0f
+parents b9e6cd595f35061e4217d72d649dc37c338e341a
+author ryanqi588-code 2026-12-03T21:18:36-08:00
+committer ryanqi588-code 2026-12-03T21:18:36-08:00
+
+    Address reviewer comments: lead with test 18, released-model scope, wording
+
+
+M	CITATION.cff
+M	README.md
+M	SCRIPTS.md
+M	SUPPLEMENT.md
+M	afib_subgroups.py
+M	paper_numbers.py
+M	results/afib_subgroups.csv
+commit b9e6cd595f35061e4217d72d649dc37c338e341a
+tree acc7dc43e6504651a5f35946bf5cf209ed8da719
+parents 34016d0a3c28c82281a8a326ed2c4c40e3c56740
+author ryanqi588-code 2026-11-23T00:26:08-06:00
+committer ryanqi588-code 2026-11-23T00:26:08-06:00
+
+    Supplement: back the P-wave shape interpretation with the figure's contributions
+
+
+M	SUPPLEMENT.md
+commit 34016d0a3c28c82281a8a326ed2c4c40e3c56740
+tree 914651ce2c9de3dcf0039b5045ccc3db1f9a1c98
+parents 04c3f4ca1b4e0a1d6ae6af1d572585db46e2983a
+author ryanqi588-code 2026-11-23T00:26:08-06:00
+committer ryanqi588-code 2026-11-23T00:26:08-06:00
+
+    Remove the duplicate wider-grid figure and weights; don't write them when unchanged
+
+
+M	SCRIPTS.md
+M	afib_pwave_shape_dev.py
+D	figures/afib_pwave_shape_weights_widegrid.png
+D	results/afib_pwave_shape_weights_widegrid.csv
+commit 04c3f4ca1b4e0a1d6ae6af1d572585db46e2983a
+tree a78dbed66b09a9daefa4d489cbd37de66e2ad3e2
+parents a285dc35ac2a9f28d6de5a184eb275d208ad9d14
+author ryanqi588-code 2026-11-23T00:21:12-06:00
+committer ryanqi588-code 2026-11-23T00:21:12-06:00
+
+    P-wave shape figure: plot each class's contribution, so the weights can't be misread
+
+
+M	SUPPLEMENT.md
+M	afib_pwave_shape_dev.py
+M	figures/afib_pwave_shape_weights.png
+M	figures/afib_pwave_shape_weights_widegrid.png
+commit a285dc35ac2a9f28d6de5a184eb275d208ad9d14
+tree f218d61558d2cb929859a1c926a8a534ae70c5d4
+parents 59939b2d171f6c442c8b62aec901509dac6b0f29
+author ryanqi588-code 2026-11-23T00:19:01-06:00
+committer ryanqi588-code 2026-11-23T00:19:01-06:00
+
+    P-wave shape attempt: say the rule wasn't committed separately; check a wider penalty grid
+
+
+M	SCRIPTS.md
+M	SUPPLEMENT.md
+M	afib_pwave_shape_dev.py
+A	figures/afib_pwave_shape_weights_widegrid.png
+A	results/afib_pwave_shape_dev_widegrid.csv
+A	results/afib_pwave_shape_dev_widegrid_diffs.csv
+A	results/afib_pwave_shape_weights_widegrid.csv
+commit 59939b2d171f6c442c8b62aec901509dac6b0f29
+tree c7222f74f097d9a1dab39a985b672ab555cb7c9d
+parents 351c91ea1118043186b95ed329a527cf796d8c24
+author ryanqi588-code 2026-11-23T00:13:02-06:00
+committer ryanqi588-code 2026-11-23T00:13:02-06:00
+
+    Supplement: the P-wave window's shape as inputs, a failed development attempt (not adopted)
+
+
+M	SCRIPTS.md
+M	SUPPLEMENT.md
+A	afib_pwave_shape_dev.py
+A	figures/afib_pwave_shape_weights.png
+A	results/afib_pwave_shape_dev.csv
+A	results/afib_pwave_shape_dev_diffs.csv
+A	results/afib_pwave_shape_weights.csv
+commit 351c91ea1118043186b95ed329a527cf796d8c24
+tree 9993e3966128fff1ec53776cf6c16ce81a71e6a6
+parents 99f7877a6e94784fe1617c09b6230e9b5e0fb607
+author ryanqi588-code 2026-11-22T23:23:53-06:00
+committer ryanqi588-code 2026-11-22T23:23:53-06:00
+
+    duplicate_check_sources.csv: count positive controls per source, not one total on every row
+
+
+M	check_duplicates.py
+M	results/duplicate_check_sources.csv
+commit 99f7877a6e94784fe1617c09b6230e9b5e0fb607
+tree a7826729907502deb0f4bf0d50fd29805c3b68c5
+parents e852cb67856fbc3f81a0b7558001121c5b51d771
+author ryanqi588-code 2026-11-22T23:07:29-06:00
+committer ryanqi588-code 2026-11-22T23:07:29-06:00
+
+    predict.py: run the input checks before resampling; find clipping at any level, not just the extreme
+
+
+M	README.md
+M	check_resampling.py
+M	predict.py
+M	tests/test_predict.py
+commit e852cb67856fbc3f81a0b7558001121c5b51d771
+tree 78802baccf141b0ea432b4041cb8792419292082
+parents eddc03c33d486aa0a3d5d65b7db92c98f1a5e90b
+author ryanqi588-code 2026-11-22T22:55:00-06:00
+committer ryanqi588-code 2026-11-22T22:55:00-06:00
+
+    predict.py --resample: score 250-2000 Hz recordings by resampling them to 500 Hz
+
+
+M	README.md
+M	SCRIPTS.md
+A	check_resampling.py
+M	predict.py
+A	results/resampling_check.csv
+M	tests/test_predict.py
+commit eddc03c33d486aa0a3d5d65b7db92c98f1a5e90b
+tree 0d6e428f39230f020ed572c7bb985989209ae129
+parents c466187132ceaf118c70a1f17fd884c0a522a5cc
+author ryanqi588-code 2026-11-22T22:54:47-06:00
+committer ryanqi588-code 2026-11-22T22:54:47-06:00
+
+    Supplement: list the edits made to registered test scripts after their results
+
+
+M	README.md
+M	SUPPLEMENT.md
+commit c466187132ceaf118c70a1f17fd884c0a522a5cc
+tree 8ec0bdd998b165e4972850a1404e8b8b5c255ef1
+parents c9316fbe2b26073121ce310edbabb437dd33229e
+author ryanqi588-code 2026-11-22T22:53:35-06:00
+committer ryanqi588-code 2026-11-22T22:54:14-06:00
+
+    Check every dataset for duplicate recordings; disclose the CPSC 2018 copies in test 5
+
+
+M	README.md
+M	SCRIPTS.md
+M	SUPPLEMENT.md
+A	check_duplicates.py
+M	export_final_model.py
+A	results/duplicate_check.csv
+A	results/duplicate_check_sources.csv
+A	tests/test_check_duplicates.py
+commit c9316fbe2b26073121ce310edbabb437dd33229e
+tree 49008854e8d840dd1158d6affdb0ba093d0fc359
+parents 1909280ed130665b02bc68272d0087d9a05c55ab
+author ryanqi588-code 2026-11-22T22:52:55-06:00
+committer ryanqi588-code 2026-11-22T22:52:55-06:00
+
+    predict.py: convert to millivolts where the units are known; refuse amplitudes that can't be mV
+
+
+M	README.md
+M	predict.py
+M	tests/test_predict.py
+commit 1909280ed130665b02bc68272d0087d9a05c55ab
+tree 5ca3d38fdcd4901b137cf499b5e93b66d440905c
+parents f26eab9cbc09cfcf2a4d1ba1e81209b12950bff2
+author ryanqi588-code 2026-11-22T20:39:39-06:00
+committer ryanqi588-code 2026-11-22T20:39:39-06:00
+
+    README: paper_numbers.py checks the headline numbers, not every number; drop the stale test count
+
+
+M	README.md
+M	SCRIPTS.md
+M	paper_numbers.py
+commit f26eab9cbc09cfcf2a4d1ba1e81209b12950bff2
+tree 92b54be904533cea57f5cf0843911e107cd4c676
+parents a32adbea273a2eda29bbdd166a98fd9b0b94f72d
+author ryanqi588-code 2026-11-22T20:39:30-06:00
+committer ryanqi588-code 2026-11-22T20:39:30-06:00
+
+    export_final_model.py: flag unmeasurable P waves with predict.py's rule; assert the model is unchanged
+
+
+M	README.md
+M	afib_pac_dev.py
+M	export_final_model.py
+commit a32adbea273a2eda29bbdd166a98fd9b0b94f72d
+tree 16e3471fadb4bfd37fcbae9d8df02e92c2427376
+parents 854d58bd39e0d8d97c2870b9af233202322b233f
+author ryanqi588-code 2026-11-22T18:37:44-06:00
+committer ryanqi588-code 2026-11-22T18:37:44-06:00
+
+    Re-running a script no longer overwrites committed outputs: they go to rerun/ unless --force
+
+
+M	.gitignore
+M	README.md
+M	SCRIPTS.md
+M	afib.py
+M	afib_abstain_test.py
+M	afib_afpac_test.py
+M	afib_calibration.py
+M	afib_chapman_test.py
+M	afib_cinc_test.py
+M	afib_clinical_dev.py
+M	afib_cnn.py
+M	afib_code15_labels.py
+M	afib_compare_dnn.py
+M	afib_comparison_afpac.py
+M	afib_comparison_ectopy.py
+M	afib_comparison_figure.py
+M	afib_comparison_test.py
+M	afib_cpsc_test.py
+M	afib_cpscx_test.py
+M	afib_ectopy_dev.py
+M	afib_example_figure.py
+M	afib_fa_dev.py
+M	afib_flutter_dev.py
+M	afib_flutter_test.py
+M	afib_georgia_test.py
+M	afib_handheld_cv.py
+M	afib_hybrid2_dev.py
+M	afib_hybrid_dev.py
+M	afib_hybrid_test.py
+M	afib_mimic15_test.py
+M	afib_mimic_errors.py
+M	afib_mimic_labels.py
+M	afib_mimic_select.py
+M	afib_mimic_test.py
+M	afib_pac_dev.py
+M	afib_pconc_dev.py
+M	afib_ppresence_dev.py
+M	afib_ptbxl_test.py
+M	afib_pwave_dev.py
+M	afib_slowaf_dev.py
+M	afib_slowaf_test.py
+M	afib_sph_test.py
+M	afib_subgroups.py
+M	afib_svdb_test.py
+M	afib_test.py
+M	afib_unmeasured_test.py
+M	check_registrations.py
+M	check_unmeasured_definition.py
+M	data_manifest.py
+M	export_final_model.py
+M	export_registration_evidence.py
+M	ltaf_errors.py
+A	outputs.py
+M	qrs_benchmark.py
+M	tests/golden/build_golden.py
+A	tests/test_outputs.py
+commit 854d58bd39e0d8d97c2870b9af233202322b233f
+tree 95b53464bc8bd2b96b8d4ee5b5635d0d5baac4dc
+parents 0ab01fbe6aae05b07d3d967cf534f1f4c98d6c3c
+author ryanqi588-code 2026-11-22T18:37:26-06:00
+committer ryanqi588-code 2026-11-22T18:37:26-06:00
+
+    Test 18: report the adopted model's actual output, where "needs review" is no call
+
+
+M	README.md
+M	SUPPLEMENT.md
+M	afib_afpac_test.py
+M	paper_numbers.py
+M	results/afib_afpac_test.csv
+commit 0ab01fbe6aae05b07d3d967cf534f1f4c98d6c3c
+tree 795aa96b6387d7f33bd640a756d6439d66c09007
+parents 3fe8f6371ada973287e162473fe8ea1ced490a1d
+author ryanqi588-code 2026-11-22T18:37:06-06:00
+committer ryanqi588-code 2026-11-22T18:37:06-06:00
+
+    predict.py: strip zero padding and leave broken recordings unscored; checks=False keeps the tested path
+
+
+M	README.md
+M	afib_example_figure.py
+M	predict.py
+M	tests/golden/build_golden.py
+M	tests/test_golden.py
+M	tests/test_predict.py
+commit 3fe8f6371ada973287e162473fe8ea1ced490a1d
+tree d528c542300d444ad3c421471d9e04ff2e1ee3c1
+parents 74dd67f552243f280653b5e563029b05eb6c6edf
+author ryanqi588-code 2026-11-22T18:23:11-06:00
+committer ryanqi588-code 2026-11-22T18:23:11-06:00
+
+    Commit the recording lists for CPSC, PTB-XL, Chapman, Ningbo and Georgia; scripts read them from results/
+
+
+M	README.md
+M	SUPPLEMENT.md
+M	af.py
+M	afib_chapman_test.py
+M	afib_clinical_dev.py
+M	afib_cnn.py
+M	afib_compare_dnn.py
+M	afib_comparison_test.py
+M	afib_cpscx_test.py
+M	afib_ectopy_dev.py
+M	afib_flutter_dev.py
+M	afib_georgia_test.py
+M	afib_hybrid_dev.py
+M	afib_hybrid_test.py
+M	afib_pac_dev.py
+M	afib_pconc_dev.py
+M	afib_ppresence_dev.py
+M	afib_ptbxl_test.py
+M	afib_pwave_dev.py
+M	afib_subgroups.py
+A	results/chapman_flutter_dev_selected.txt
+A	results/chapman_selected.txt
+A	results/cpsc2018_extra_selected.txt
+A	results/cpsc2018_selected.txt
+A	results/georgia_selected.txt
+A	results/ningbo_selected.txt
+A	results/ptbxl_flutter_dev_selected.txt
+A	results/ptbxl_selected.txt
+A	tests/test_selected_lists.py
+commit 74dd67f552243f280653b5e563029b05eb6c6edf
+tree 46ed3011723293a3ca6e0e58eacbf596fb0d632c
+parents bd14b975122a640c70724f0c7d377b4d8907f1d6
+author ryanqi588-code 2026-11-19T16:57:27-06:00
+committer ryanqi588-code 2026-11-19T16:57:27-06:00
+
+    paper_numbers.py: compute every number the paper quotes from results/ and check the README matches (36 numbers); test in CI
+
+
+M	README.md
+M	SCRIPTS.md
+A	paper_numbers.py
+A	tests/test_paper_numbers.py
+commit bd14b975122a640c70724f0c7d377b4d8907f1d6
+tree 377fff2fc7a029d1fe4e81bb7fee1aa0abdca499
+parents d17579dd9f737cedf1a34215a34e4bcafa255580
+author ryanqi588-code 2026-11-19T16:52:59-06:00
+committer ryanqi588-code 2026-11-19T16:52:59-06:00
+
+    SCRIPTS.md: map from paper tests and figures to scripts and outputs; early scripts marked archived, not moved
+
+
+M	README.md
+A	SCRIPTS.md
+A	tests/test_scripts_map.py
+commit d17579dd9f737cedf1a34215a34e4bcafa255580
+tree fc1ed722151b5960757ddce314a33d0dc829793c
+parents eac6a0de268302973fc2c0a2c44c2c93db7b422f
+author ryanqi588-code 2026-11-19T16:50:15-06:00
+committer ryanqi588-code 2026-11-19T16:50:15-06:00
+
+    Data manifest: JS23074's header is missing from the public release itself; explanation now covers all 35 Ningbo files
+
+
+M	README.md
+M	data_manifest.py
+M	results/data_manifest_problems.csv
+M	results/data_manifest_summary.csv
+commit eac6a0de268302973fc2c0a2c44c2c93db7b422f
+tree cca16c9be798ba049798c19342d1b16cd283432c
+parents 2e16f03fe43edaf2e94e0e1844c9a5fe294674fd
+author ryanqi588-code 2026-11-19T16:45:55-06:00
+committer ryanqi588-code 2026-11-19T16:45:55-06:00
+
+    Data manifest: SHA-256 of every downloaded file, checked against publisher checksums (168,008 of 168,045 match; 35 Ningbo 404 pages found)
+
+
+M	README.md
+A	data_manifest.py
+A	results/data_manifest_problems.csv
+A	results/data_manifest_summary.csv
+A	results/data_sha256sums.txt.gz
+commit 2e16f03fe43edaf2e94e0e1844c9a5fe294674fd
+tree 7339749917f7fd6083a4a731c2dd65056f182d5a
+parents c4eee3b8bd8cb5ef999925d9b9eea2c3e49390ba
+author ryanqi588-code 2026-11-19T16:29:08-06:00
+committer ryanqi588-code 2026-11-19T16:29:08-06:00
+
+    Stats tests: check the registered bootstrap resample count B
+
+
+M	tests/test_stats.py
+commit c4eee3b8bd8cb5ef999925d9b9eea2c3e49390ba
+tree be9302044e5ac20cbc1efe3490f5746455d9bd42
+parents dbcef0a8caf726362e1b655466034cdddacf6ed2
+author ryanqi588-code 2026-11-19T16:26:23-06:00
+committer ryanqi588-code 2026-11-19T16:26:23-06:00
+
+    stats.py: one copy of wilson, boot_ci and rate_str for new code; tests against published values and for the registered copies
+
+
+M	README.md
+A	stats.py
+A	tests/test_stats.py
+commit dbcef0a8caf726362e1b655466034cdddacf6ed2
+tree 44c025c3222e0e19cd18ecb03b225ed9b3bd8d9d
+parents d6c12cf80e70a3c5a1f9808652007c8b53fe0508
+author ryanqi588-code 2026-11-19T16:22:09-06:00
+committer ryanqi588-code 2026-11-19T16:22:09-06:00
+
+    CI: locked job on the runner's Python 3.12 (3.12.2 isn't offered)
+
+
+M	.github/workflows/tests.yml
+commit d6c12cf80e70a3c5a1f9808652007c8b53fe0508
+tree 14b0e7f02f3c0f2d164fc06e1bcb8f3af44ff81c
+parents 60f067e83e9b35f3a13210a0843705ce332c4e5a
+author ryanqi588-code 2026-11-19T16:21:06-06:00
+committer ryanqi588-code 2026-11-19T16:21:06-06:00
+
+    Golden tests: add raw normal sinus (not AF) and needs-review ECGs; note which unmeasured rule each covers; CI job on the lock file
+
+
+M	.github/workflows/tests.yml
+M	tests/golden/README.md
+M	tests/golden/build_golden.py
+M	tests/golden/expected.json
+A	tests/golden/sph_A00002.npz
+A	tests/golden/sph_A06017.npz
+M	tests/test_golden.py
+commit 60f067e83e9b35f3a13210a0843705ce332c4e5a
+tree 5fae868d622539dbd6008ef37ca6a3554b2003a3
+parents 737ba3cca4997c8fdaa627262e3983b19e4be448
+author ryanqi588-code 2026-11-19T16:16:56-06:00
+committer ryanqi588-code 2026-11-19T16:16:56-06:00
+
+    Golden tests: two raw SPH ECGs and 11 CODE-15% feature rows must reproduce the published probabilities, calls and beat counts
+
+
+A	tests/golden/README.md
+A	tests/golden/build_golden.py
+A	tests/golden/code15_feature_rows.csv
+A	tests/golden/expected.json
+A	tests/golden/sph_A04870.npz
+A	tests/golden/sph_A22886.npz
+A	tests/test_golden.py
+commit 737ba3cca4997c8fdaa627262e3983b19e4be448
+tree 6e8b42dd6f7b474217e90c48c7694866e57c49cc
+parents 163cc293fdfbd884bd38a8f4163d0087fa69f54a
+author ryanqi588-code 2026-11-19T16:10:50-06:00
+committer ryanqi588-code 2026-11-19T16:10:50-06:00
+
+    Pin exact versions: requirements-lock.txt (analysis) and requirements-dnn-lock.txt (networks), checked to reproduce published results
+
+
+M	.gitignore
+M	README.md
+A	requirements-dnn-lock.txt
+A	requirements-lock.txt
+commit 163cc293fdfbd884bd38a8f4163d0087fa69f54a
+tree 5f6b0c78b2b8c249cff71444104b766d1687151e
+parents c7c83fe20bb2e7777e8a62ede84037dae926aa2a
+author ryanqi588-code 2026-11-19T15:57:13-06:00
+committer ryanqi588-code 2026-11-19T15:57:13-06:00
+
+    Discussion: AF-vs-PAC gap 1.4-3x by hospital (test 18); label-noise counterpoint; verdict only on test 18's primary rows
+
+
+M	README.md
+M	afib_afpac_test.py
+M	results/afib_afpac_test_diffs.csv
+commit c7c83fe20bb2e7777e8a62ede84037dae926aa2a
+tree 34beeaffb01ae0722322c95bd8774ffb724aba8c
+parents 38520a889656439051aaa7b18749963389630015
+author ryanqi588-code 2026-11-19T15:54:21-06:00
+committer ryanqi588-code 2026-11-19T15:54:21-06:00
+
+    Registration check: map paper test numbers 1-5 to project tests 9, 11, 12, 17, 18
+
+
+M	README.md
+M	check_registrations.py
+M	results/registration_check.csv
+commit 38520a889656439051aaa7b18749963389630015
+tree ad2c74b6cd9b8935f747788577104be0b8d319f5
+parents 36e30aabdd4bc90a4e202f9ad83ebfffc1f5d2e9
+author ryanqi588-code 2026-11-19T15:50:55-06:00
+committer ryanqi588-code 2026-11-19T15:50:55-06:00
+
+    Registration check: add test 18
+
+
+M	README.md
+M	SUPPLEMENT.md
+M	check_registrations.py
+M	results/registration_check.csv
+commit 36e30aabdd4bc90a4e202f9ad83ebfffc1f5d2e9
+tree cd2409a5fb1e23ab3e0e305838c2e5761c04bbb4
+parents 9d6edc849ad0396fdc9f1a43461c97439c10b603
+author ryanqi588-code 2026-11-19T15:50:05-06:00
+committer ryanqi588-code 2026-11-19T15:50:05-06:00
+
+    Test 18: interpretable model worse than both networks at AF vs PAC on 2950 new MIMIC patients (AUC 0.907 vs 0.934/0.935); confirmed, gap 1.4x
+
+
+M	README.md
+M	SUPPLEMENT.md
+M	afib_afpac_test.py
+A	results/afib_afpac_test.csv
+A	results/afib_afpac_test_diffs.csv
+A	results/afib_afpac_test_recordings.csv
+A	results/compare_probs_mimic18.csv
+commit 9d6edc849ad0396fdc9f1a43461c97439c10b603
+tree 7e1da17f16b70dbafa358b0669c2a13cae71810d
+parents e2ea1d9d6fd7754acc5a96e4cff8a17fa497bd5f
+author ryanqi588-code 2026-11-19T15:32:22-06:00
+committer ryanqi588-code 2026-11-19T15:32:22-06:00
+
+    Register test 18: interpretable model vs both networks on AF-vs-PAC AUC, 3000 new MIMIC-IV-ECG patients
+
+
+A	afib_afpac_test.py
+M	afib_compare_dnn.py
+A	results/mimic18_selected.txt
+commit e2ea1d9d6fd7754acc5a96e4cff8a17fa497bd5f
+tree 80ba3f10fbb70d586092bf8e7c17ad8e831b16ab
+parents b53730941bd58bccad339e9b91ec3cd4829b2c51
+author ryanqi588-code 2026-11-19T15:19:19-06:00
+committer ryanqi588-code 2026-11-19T15:19:19-06:00
+
+    Commit the unmeasured-definition check (593 zero-match recordings, all < 3 usable beats); note old rule in training code
+
+
+M	README.md
+A	check_unmeasured_definition.py
+M	export_final_model.py
+A	results/unmeasured_definition_check.csv
+commit b53730941bd58bccad339e9b91ec3cd4829b2c51
+tree 3ba45b5f4c2eb3ec044e4fe7b724964df4647438
+parents 4d53dcabcf5f240f59ef41bc47f5ef89ff331db4
+author ryanqi588-code 2026-11-19T15:16:23-06:00
+committer ryanqi588-code 2026-11-19T15:16:23-06:00
+
+    Test 17: report as relabeling (215 false calls to review, 65 new flags, 16 AF calls; looks 1040 -> 1105); p_unmeasured from usable-beat count for future runs
+
+
+M	README.md
+M	SUPPLEMENT.md
+M	af.py
+M	predict.py
+M	tests/test_predict.py
+commit 4d53dcabcf5f240f59ef41bc47f5ef89ff331db4
+tree 87f3233a4363a96eff22640ea7d8919062c3bd2f
+parents f09d3d70b2c818574a977beffb18c04a5c9757c4
+author ryanqi588-code 2026-11-19T15:10:28-06:00
+committer ryanqi588-code 2026-11-19T15:10:28-06:00
+
+    Registration check: add test 17
+
+
+M	README.md
+M	SUPPLEMENT.md
+M	check_registrations.py
+M	results/registration_check.csv
+commit f09d3d70b2c818574a977beffb18c04a5c9757c4
+tree 0531448acb809d37fe9fb9545ab0b5fa8cc34de6
+parents 8884656e58e5aaffc0839462d7a674903b251981
+author ryanqi588-code 2026-11-19T15:09:37-06:00
+committer ryanqi588-code 2026-11-19T15:09:37-06:00
+
+    Test 17: needs review when P waves can't be measured cuts primary-care false alarms 3.6% -> 2.5%; adopted
+
+
+M	README.md
+M	SUPPLEMENT.md
+M	predict.py
+A	results/afib_abstain_test.csv
+A	results/afib_abstain_test_recordings.csv
+M	tests/test_predict.py
+commit 8884656e58e5aaffc0839462d7a674903b251981
+tree b9d96a17a7483ad158ab44421ce392dee30e97dd
+parents 7e414d543d64ec1a6af4d22edf263173af965e25
+author ryanqi588-code 2026-11-19T14:39:51-06:00
+committer ryanqi588-code 2026-11-19T14:39:51-06:00
+
+    Abstain-on-unmeasurable development; register test 17 (needs review when P waves can't be measured) on CODE-15% part 3
+
+
+A	afib_abstain_test.py
+A	results/afib_abstain_preview.csv
+commit 7e414d543d64ec1a6af4d22edf263173af965e25
+tree 58e896d4d389ce44a6f3726ae31b11b6979ebd2c
+parents b1893582fc1232d65ab603d38ecedc76f5645f1d
+author ryanqi588-code 2026-11-14T23:19:11-06:00
+committer ryanqi588-code 2026-11-14T23:19:11-06:00
+
+    Example figure: print versions (Figure_1.pdf, 600 dpi Figure_1.tiff)
+
+
+M	afib_example_figure.py
+A	figures/Figure_1.pdf
+A	figures/Figure_1.tiff
+M	figures/afib_examples.png
+commit b1893582fc1232d65ab603d38ecedc76f5645f1d
+tree a5211e226c095d89735d884e06a49ea87a868a5a
+parents dc6b4a480a5df4b7355f248c35eb372060ddf88c
+author ryanqi588-code 2026-11-14T22:23:51-06:00
+committer ryanqi588-code 2026-11-14T22:23:51-06:00
+
+    Test 11: split PAC comparison by ventricular ectopy (after the test); headline holds on plain PACs; conclusion notes mixed ectopy
+
+
+M	README.md
+A	afib_comparison_ectopy.py
+A	results/afib_comparison_ectopy.csv
+commit dc6b4a480a5df4b7355f248c35eb372060ddf88c
+tree 9fb7b9f5b91c9c94d9d55a4512d59c2c1564d26a
+parents 0de0986bd345b94e72d8336cf8c08821819e2301
+author ryanqi588-code 2026-11-14T22:21:31-06:00
+committer ryanqi588-code 2026-11-14T22:21:31-06:00
+
+    Test 9: split PAC false alarms by ventricular ectopy (after the test; 235/28 counts reconfirmed)
+
+
+M	README.md
+commit 0de0986bd345b94e72d8336cf8c08821819e2301
+tree 6fa46ba63210e24c85541ac093642df9a78c2ce1
+parents 13c9f2c767c6a67ff6e1e9c72d230517b21df126
+author ryanqi588-code 2026-11-14T22:18:46-06:00
+committer ryanqi588-code 2026-11-14T22:18:46-06:00
+
+    Caption: fix lead II beat sentence, note the PAC example's ventricular ectopy; state SPH group rule (other findings allowed)
+
+
+M	README.md
+commit 13c9f2c767c6a67ff6e1e9c72d230517b21df126
+tree c6e63659b639f7ce8a24563caa79979475ff0ebb
+parents 1b540dd6341850ef5767f5dd36bb2c06faaf00c2
+author ryanqi588-code 2026-11-14T22:15:46-06:00
+committer ryanqi588-code 2026-11-14T22:15:46-06:00
+
+    Example figure: add V1 and mark detected beats (filled: counted; open: ventricular ectopic)
+
+
+M	README.md
+M	afib_example_figure.py
+M	figures/afib_examples.png
+commit 1b540dd6341850ef5767f5dd36bb2c06faaf00c2
+tree 1582a45bc95d840ba2384f854e2a55a4f2141137
+parents ccac161eb5705175d7862da97c9c0344388aeaf9
+author ryanqi588-code 2026-11-14T22:11:43-06:00
+committer ryanqi588-code 2026-11-14T22:11:43-06:00
+
+    Figure: two SPH ECGs with per-feature contributions (caught AF, PAC false alarm; picked by median-probability rule)
+
+
+M	README.md
+A	afib_example_figure.py
+A	figures/afib_examples.png
+A	results/afib_example_scores.csv
+commit ccac161eb5705175d7862da97c9c0344388aeaf9
+tree b14db73b50bf93a83a011e7f6a67639da5269aad
+parents bcde217fd823be5b5eb701eb742b83c45c60110c
+author ryanqi588-code 2026-11-14T22:08:03-06:00
+committer ryanqi588-code 2026-11-14T22:08:03-06:00
+
+    Add predict.py: score one 12-lead ECG from the published table, with per-feature contributions; add cutoff and fills to the table
+
+
+M	README.md
+A	export_final_model.py
+A	predict.py
+M	results/final_af_model.csv
+A	tests/test_predict.py
+commit bcde217fd823be5b5eb701eb742b83c45c60110c
+tree 7c1a6cbd571b2325e3efb9eca501adb22ccaa9cb
+parents 12bb3955f63c05488d09a9ca05f2b8db665eafaf
+author ryanqi588-code 2026-11-14T22:02:34-06:00
+committer ryanqi588-code 2026-11-14T22:02:34-06:00
+
+    Author name: Ryan Qi (Zenodo metadata, citation, licence)
+
+
+M	.zenodo.json
+M	CITATION.cff
+M	LICENSE
+commit 12bb3955f63c05488d09a9ca05f2b8db665eafaf
+tree 4aa5c20685dd43cb8b6d238dc2b7cc290b834c32
+parents 7cb07761caa4ab7a4f2377c7272ff20764c531f4
+author ryanqi588-code 2026-11-14T22:00:20-06:00
+committer ryanqi588-code 2026-11-14T22:00:20-06:00
+
+    README: add Zenodo DOI for the archived release
+
+
+M	CITATION.cff
+M	README.md
+commit 7cb07761caa4ab7a4f2377c7272ff20764c531f4
+tree 0f4c666d395154f49396c8711c73e04fb5e0f078
+parents 73a803a5522ab3908c38c7d1698806e8ec97781b
+author ryanqi588-code 2026-11-14T21:55:53-06:00
+committer ryanqi588-code 2026-11-14T21:55:53-06:00
+
+    Archive registration evidence in the repo (push log, commit log, git bundle) for a Zenodo release
+
+
+A	.zenodo.json
+A	CITATION.cff
+M	README.md
+A	export_registration_evidence.py
+A	registration_evidence/SHA256SUMS
+A	registration_evidence/git_log.txt
+A	registration_evidence/github_push_log.json
+A	registration_evidence/repo.bundle
 commit 73a803a5522ab3908c38c7d1698806e8ec97781b
 tree 767412f220b6cab3559cdfc1b346f82082be783b
 parents 37005d69371283641d0f8222066eacc095da31a2
