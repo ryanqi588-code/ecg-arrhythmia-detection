@@ -161,7 +161,8 @@ for the next version (tests 1–8, in the
 onwards is the end of a development process that had already seen eight
 test sets, not a model fixed at the start. Each test still answers its
 own question on data no earlier version had used, with its pass mark set
-before the data were opened, so a pass can't have been tuned to that
+before the data were opened (for some tests, after they were downloaded;
+[when the data arrived](#when-the-data-arrived)), so a pass can't have been tuned to that
 test. But the intervals are per test, with no correction for the number
 of tests, and with eighteen tests some passes and failures will come
 from chance alone; a single pass shouldn't be read as decisive. The
@@ -312,7 +313,10 @@ Test 11 compares the 12-lead model with:
 Every model got its cutoff from the same development data by the same
 rule, and all were scored on the same recordings: those this model could
 score. The plan ([`afib_comparison_test.py`](afib_comparison_test.py))
-was committed and pushed before any test set was opened, with the primary
+was committed and pushed before any test set was opened (though all
+three were already downloaded, and the two CODE archives unpacked 31–34
+minutes before the push;
+[when the data arrived](#when-the-data-arrived)), with the primary
 question fixed: is this model within 0.01 ROC AUC of each black box on
 SPH (lower bound of the paired bootstrap 95% interval of the difference
 above −0.01)? The test sets:
@@ -622,7 +626,8 @@ methods. The case for an interpretable model when one performs about as
 well as a black box is made by Rudin (2019). This study adds 12-lead
 P-wave and fibrillatory-wave features to the rhythm features, and
 compares the model with two networks on the same recordings, with the
-same cutoff rule, pre-specified before the test data were opened: one
+same cutoff rule, pre-specified before the test data were opened (for
+some tests, after they were downloaded; [when the data arrived](#when-the-data-arrived)): one
 published network trained on far more data, and one CNN trained on the
 same development data (a single untuned architecture and training
 run).
@@ -659,7 +664,8 @@ This section collects items of the TRIPOD+AI reporting guideline (Collins
 et al. 2024) that the
 sections above don't cover. Subgroup and demographic numbers come from
 [`afib_subgroups.py`](afib_subgroups.py), an analysis after the fact of
-the saved test outputs; nothing was refitted. The matching details for
+the saved test outputs; nothing was refitted. It covers the main paper's
+tests 9, 11, 12, 17 and 18 (paper tests 1–5). The matching details for
 the supplementary tests are in
 [supplement S9](SUPPLEMENT.md#s9-reporting-details-for-the-supplementary-tests).
 
@@ -672,15 +678,19 @@ the supplementary tests are in
 | Chapman-Shaoxing | Shaoxing People's Hospital, Zhejiang (China) | not given in the release | rhythm per ECG by physicians | development |
 | SPH | Shandong Provincial Hospital, Jinan (China) | August 2019 – August 2020 | AHA statements standardized from physicians' reports | tests 9 and 11 |
 | Ningbo | Ningbo First Hospital (China), via Challenge 2021 | not given in the release | diagnosis codes (AF/flutter codes unreliable) | test 11 (PAC and sinus only) |
-| CODE-15% | Telehealth Network of Minas Gerais, Brazil, mostly primary care | 2010–2016 | cardiologist reports (text-mined) combined with automatic analysis; AF reported only by the cardiologist was kept only if the RR intervals varied enough, otherwise it was reviewed by medical students, and rejected AF counts as not-AF | tests 11 (part 0) and 12 (part 1) |
+| CODE-15% | Telehealth Network of Minas Gerais, Brazil, mostly primary care | 2010–2016 | cardiologist reports (text-mined) combined with automatic analysis; AF reported only by the cardiologist was kept only if the RR intervals varied enough, otherwise it was reviewed by medical students, and rejected AF counts as not-AF | tests 11 (part 0), 12 (part 1) and 17 (part 3) |
 | CODE test set | as CODE-15% | as CODE-15% | two cardiologists, a third deciding disagreements | test 11 |
+| MIMIC-IV-ECG | Beth Israel Deaconess Medical Center, Boston (USA), hospital ECGs | 2008–2019 | the ECG machine's report statements (not reviewed by a cardiologist) | test 18 (AF and PAC only) |
 
 **Eligibility.** Recordings were chosen from labels or headers alone,
 before any signal was looked at, by the rules in each test's section:
 AF without atrial flutter; PAC without AF or flutter; and a normal or
 sinus-rhythm group with no AF, flutter, ectopy or pacing. All recordings
-in each test that met the rules were used. The tests use the first 10 s
-of each recording.
+in each test that met the rules were used, except in test 18: one
+recording per patient, 1000 AF and 2000 PAC patients drawn at random
+(seed 4) from the machine reports, after leaving out the patients of
+supplement tests 14–16 and test 16's development set. Test 17 used all
+of CODE-15% part 3. The tests use the first 10 s of each recording.
 
 **Flow of recordings in each test.**
 
@@ -691,6 +701,11 @@ of each recording.
 | 11 CODE-15% part 0 | 20,000 | 1149 (22 AF) | 18,851 |
 | 11 CODE test set | 827 | 34 (0 AF) | 793 |
 | 12 CODE-15% part 1 | 20,000 | 1125 (17 AF) | 18,875 |
+| 17 CODE-15% part 3 | 20,000 | 1117 (18 AF) | 18,883 |
+| 18 MIMIC-IV-ECG | 3000 (one per patient) | 50 (21 AF, 29 PAC) | 2950 |
+
+In test 18, 51 more scored recordings were marked "needs review"; they
+stay in the AUC comparison.
 
 ### Duplicate recordings
 
@@ -749,8 +764,17 @@ some cells) are only rough.
 | PTB-XL (development) | 3249 | 70 (56–79)* | 54% |
 | Chapman-Shaoxing (development) | 5568 | 66 (52–77) | 48% |
 | SPH test 9 | 15,113 | 48 (37–59) | 45% |
+| Ningbo test 11 | 2540 | 63 (48–75) | 49% |
+| CODE-15% part 0, test 11 | 18,851 | 53 (36–70) | 61% |
+| CODE test set, test 11 | 793 | 55 (43–68) | 61% |
+| CODE-15% part 1, test 12 | 18,875 | 54 (37–70) | 60% |
+| CODE-15% part 3, test 17 | 18,883 | 54 (36–70) | 60% |
+| MIMIC-IV-ECG, test 18 | 2950 | not recorded† | not recorded† |
 
 \* 102 PTB-XL ages are missing or recorded only as "over 89".
+† MIMIC-IV-ECG holds no age or sex. They are in the separate,
+credentialed MIMIC-IV clinical database, which this study didn't use, so
+test 18's age and sex mix is unknown.
 
 How SPH differs from the development data:
 
@@ -919,7 +943,9 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
 - **Competing interests:** none.
 - **Protocol:** for each fresh-data test, the test script, which fixes
   the recordings, models, cutoffs and primary results, was committed
-  before the test data were opened, and the test was run once.
+  before the test data were opened, and the test was run once. For tests
+  3–7, 9 and 11–13 some or all of the data had already been downloaded
+  ([when the data arrived](#when-the-data-arrived)).
   Pre-specification commits: test 2 `efc7dfa`, 3 `d52e2f5`, 4 `5f92136`,
   5 `23da508`, 6 `e1b24b9`, 7 `dba1e05`, 8 `fa9efa8`, 9 `759d00c`,
   10 `85c65d2`, 11 `d8c5ce2`, 12 `6da6e6b`, 13 `007f6ab`, 14 `9d82cbf`,

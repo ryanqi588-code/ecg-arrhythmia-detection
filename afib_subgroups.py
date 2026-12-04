@@ -3,7 +3,8 @@
 An analysis of the saved outputs of tests 9 and 10 (SPH) after the fact;
 nothing is refitted. Subgroups by sex and age group (18-49, 50-64, 65-79,
 80+, from SPH's metadata.csv). Also the age and sex of every development
-and test source, from their headers or metadata.
+source and of the scored recordings of tests 9-12 and 17, from their
+headers or metadata. MIMIC-IV-ECG (test 18) records neither.
 """
 
 from outputs import write_path      # committed outputs go to rerun/ unless --force
@@ -95,6 +96,22 @@ if __name__ == "__main__":
     demo.append(describe("Chapman-Shaoxing (development)", ages, (sexes == "F").mean(), len(ch)))
     for name, t in [("SPH test 9", t9), ("SPH test 10 (new recordings)", t10[t10.label != "A"])]:
         demo.append(describe(name, t.Age, (t.Sex == "F").mean(), len(t)))
+
+    # The other main-paper tests (11, 12, 17), scored recordings only.
+    nb = pd.read_csv("results/afib_comparison_ningbo_recordings.csv", usecols=["record"])
+    nb_path = {f[:-4].split("_", 1)[1]: f"data/ningbo/{f[:-4]}" for f in os.listdir("data/ningbo") if f.endswith(".hea")}
+    ages, sexes = header_demographics([nb_path[r] for r in nb.record])
+    demo.append(describe("Ningbo test 11", ages, (sexes == "F").mean(), len(nb)))
+    exams = pd.read_csv("data/code15/exams.csv", usecols=["exam_id", "age", "is_male"]).set_index("exam_id")
+    for name, f in [("CODE-15% part 0, test 11", "afib_comparison_code15_recordings"),
+                    ("CODE-15% part 1, test 12", "afib_unmeasured_test_recordings"),
+                    ("CODE-15% part 3, test 17", "afib_abstain_test_recordings")]:
+        e = exams.loc[pd.read_csv(f"results/{f}.csv", usecols=["record"]).record]
+        demo.append(describe(name, e.age.astype(float), (~e.is_male.astype(bool)).mean(), len(e)))
+    attrs = pd.read_csv("data/ribeiro/data/attributes.csv")
+    a = attrs.loc[pd.read_csv("results/afib_comparison_codetest_recordings.csv", usecols=["record"]).record]
+    demo.append(describe("CODE test set, test 11", a.age.astype(float), (a.sex == "F").mean(), len(a)))
+    # MIMIC-IV-ECG (test 18) has no age or sex: they are in the credentialed MIMIC-IV clinical module.
     demo = pd.DataFrame(demo)
     demo.to_csv(write_path("results/demographics.csv"), index=False)
     print()

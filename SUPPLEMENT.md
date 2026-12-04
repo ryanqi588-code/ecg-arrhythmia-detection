@@ -902,7 +902,11 @@ the hybrid inherits the CNN's opacity and its dependence on one trained
 network ([`models/cnn_model.keras`](models/)).
 
 **Test 13** ([`afib_hybrid_test.py`](afib_hybrid_test.py)), pre-specified
-before the data were opened, hybrid against the interpretable model alone:
+before the data were opened (the INCART signals and the CODE-15% part 2
+archive began downloading about 1.5 minutes before the push, and the
+archive was unpacked 17 minutes after it;
+[file times](README.md#when-the-data-arrived)), hybrid against the
+interpretable model alone:
 
 - **INCART** (St Petersburg 12-lead Holter database, 257 Hz, beat-by-beat
   annotations): every 10 s crop with at least 2 annotated atrial premature
@@ -1239,8 +1243,8 @@ by no more than 1 point, and the AF-vs-PAC AUC didn't fall.
 
 ## S9. Reporting details for the supplementary tests
 
-The main paper's TRIPOD+AI section covers tests 9, 11 and 12 and the
-final AF model. These are the matching details for the other tests.
+The main paper's TRIPOD+AI section covers tests 9, 11, 12, 17 and 18
+(its tests 1–5) and the final AF model. These are the matching details for the other tests.
 
 ### Data sources
 
@@ -1282,8 +1286,6 @@ AF, 2000 PAC and 2000 sinus-rhythm patients for test 16, seed 3).
 | 14 MIMIC-IV-ECG | 3000 (one per patient) | – | 48 (24 AF, 24 PAC; including missing samples) | 2952 |
 | 15 MIMIC-IV-ECG, new patients | 3000 (one per patient) | test 14's patients excluded beforehand | 41 (18 AF, 23 PAC) | 2959 |
 | 16 MIMIC-IV-ECG, new patients | 5000 (one per patient) | patients of tests 14–15 and the development set excluded beforehand | 54 (11 AF, 29 PAC, 14 sinus) | 4946 |
-| 17 CODE-15% part 3 | 20,000 | – | 1117 (18 AF) | 18,883 |
-| 18 MIMIC-IV-ECG, new patients | 3000 (one per patient) | patients of tests 14–16 and the development set excluded beforehand | 50 (21 AF, 29 PAC); 51 more "needs review", kept for the AUC | 2950 |
 
 ```mermaid
 flowchart TD
