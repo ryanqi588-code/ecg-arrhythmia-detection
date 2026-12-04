@@ -117,7 +117,8 @@ are in the [supplement](SUPPLEMENT.md), with the
   1927; Newcombe 1998) and paired bootstrap intervals, resampling
   patients, for differences between models. The Wilson intervals treat
   each recording as independent, although some patients contribute more
-  than one (5–6% of recordings in the SPH and CODE-15% tests; none in
+  than one (6.3% of SPH recordings, 15,113 from 14,636 patients, and
+  5.4–5.5% in the CODE-15% tests; none in
   the CODE test set or MIMIC-IV-ECG, which have one recording per
   patient; unknown for Ningbo, which gives no patient IDs), so those
   intervals are slightly too narrow.
