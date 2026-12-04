@@ -44,6 +44,7 @@ Setup and data: README, *Running it*.
 | Both networks' outputs | [`afib_compare_dnn.py`](afib_compare_dnn.py) | `results/compare_probs_*.csv` |
 | MIMIC-IV-ECG selection (tests 14–16, 18) | [`afib_mimic_select.py`](afib_mimic_select.py), [`afib_slowaf_dev.py`](afib_slowaf_dev.py) (`select_dev`) | `results/mimic*_selected.txt` |
 | Pre-specification commit check | [`check_registrations.py`](check_registrations.py) | `results/registration_check.csv` |
+| Data arrival times (local file times, weak evidence) | [`data_arrival_times.py`](data_arrival_times.py) | `results/data_arrival_times.csv` |
 | Pre-specification evidence for archiving | [`export_registration_evidence.py`](export_registration_evidence.py) | `registration_evidence/` |
 | Data checksums | [`data_manifest.py`](data_manifest.py) | `results/data_sha256sums.txt.gz`, `results/data_manifest_summary.csv`, `results/data_manifest_problems.csv` |
 | Old vs new "unmeasurable" rule | [`check_unmeasured_definition.py`](check_unmeasured_definition.py) | `results/unmeasured_definition_check.csv` |

@@ -40,7 +40,9 @@ and the earlier model.
 comes before each beat, and how much fibrillatory activity is left
 between beats. Every test was pre-specified in a timestamped public
 commit before its data were opened, checked against GitHub's push log,
-and run once. This is not formal preregistration (nothing was lodged
+and run once. For some tests, including paper tests 1–3, part of the
+data had already been downloaded before the commit was pushed
+([file times](#when-the-data-arrived)). This is not formal preregistration (nothing was lodged
 with OSF or a trial registry; [details](#open-science-and-ethics)).
 
 **Test numbers.** The paper numbers its five tests 1–5; this repository,
@@ -124,8 +126,10 @@ are in the [supplement](SUPPLEMENT.md), with the
 - **Each test is pre-specified and run once.** The test script, including
   how recordings are chosen (from labels or headers only), the models,
   their cutoffs and the primary result, is committed and pushed to the
-  public GitHub repository before the test data is downloaded or opened,
-  then run once. The order is checked against GitHub's server-side push
+  public GitHub repository before the test data were opened, then run
+  once. For tests 14–18 (paper tests 4–5) the signals were also downloaded
+  only after the push; for earlier tests some or all of the data were
+  already on the computer ([when the data arrived](#when-the-data-arrived)). The order is checked against GitHub's server-side push
   log, not git's own timestamps ([details](#open-science-and-ethics)).
   This is not formal preregistration: nothing was lodged with OSF or a
   trial registry. Each test's results are reported whatever they are.
@@ -521,8 +525,9 @@ PTB-XL and Chapman only):
 | All 7 sources + fix + RR-pattern features | 0.994 | 0.975 | 17.8% | 3.4% | 2.7% |
 
 **The test** ([`afib_unmeasured_test.py`](afib_unmeasured_test.py)): the
-fix against the model of tests 9–11 on CODE-15% part 1 (Brazil; chosen
-before download, never opened; 20,000 exams, 18,875 scored, 351 AF). The
+fix against the model of tests 9–11 on CODE-15% part 1 (Brazil; never
+used before; its download began 16 minutes before the plan was pushed, and
+it was unpacked 27 minutes after; 20,000 exams, 18,875 scored, 351 AF). The
 fix was to be adopted only if false alarms fell (95% interval of the
 paired difference entirely below 0) and sensitivity didn't drop by more
 than 2 points.
@@ -960,6 +965,57 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
 
   What it can't show is when the data were downloaded or opened: the
   data sources keep no public download log.
+
+  #### When the data arrived
+
+  The only record of when each test's data reached my computer is the
+  local file creation time of the downloaded files
+  ([`data_arrival_times.py`](data_arrival_times.py),
+  [`results/data_arrival_times.csv`](results/data_arrival_times.csv)).
+  The table gives these times in minutes relative to GitHub's first push
+  of each pre-specification commit (negative means before the push). For a
+  single archive the time is when its download began; "unpacked" is the
+  archive's extraction time.
+
+  | Test (paper) | Data | Labels or headers | Signals |
+  |---|---|---|---|
+  | 3 | Challenge 2017 | | archive −30 |
+  | 4 | CPSC 2018 | | −31 to −5 |
+  | 5 | CPSC-extra | | −40 to −5 |
+  | 6 | Georgia | | −107 to −7 |
+  | 7 | PTB-XL | −149 | −147 to +322 |
+  | 8 | Chapman | −13 to −5 | +0.5 to +232 |
+  | 9 (1) | SPH | −10.5 | archive −10, unpacked +3 |
+  | 10 | SPH (same download) | | unpacked −104 (for test 9) |
+  | 11 (2) | Ningbo | | −57 to −48 |
+  | | CODE-15% part 0 | −54 | archive −53, unpacked −31 |
+  | | CODE test set | | archive −36, unpacked −34 |
+  | 12 (3) | CODE-15% part 1 | (part 0's) | archive −16, unpacked +27 |
+  | 13 | INCART, 20 recordings | −55 (beat annotations) | −1.5 |
+  | | CODE-15% part 2 | (part 0's) | archive −1.3, unpacked +17 |
+  | 14 | MIMIC-IV-ECG | −9.5 (machine reports) | +0.1 to +10 |
+  | 15 | MIMIC-IV-ECG | (test 14's) | +0.1 to +6 |
+  | 16 | MIMIC-IV-ECG | (test 14's) | +0.1 to +10 |
+  | 17 (4) | CODE-15% part 3 | (part 0's) | archive +0.1, unpacked +21 |
+  | 18 (5) | MIMIC-IV-ECG | (test 14's) | +0.4 to +11 |
+
+  Tests 1–2 streamed their Holter records from PhysioNet, so there are no
+  file times. Labels or headers before the push are by design for tests 8,
+  9, 13 and 14, whose scripts choose recordings from them.
+
+  So for tests 3–7, 9 (paper test 1), 11 (paper test 2), 12 (paper test 3)
+  and 13, some or all of the test data were downloaded before the plan was
+  pushed. For tests 3–7 and 11 all of it was; for tests 9, 12 and 13 the
+  archives were unpacked only after the push. Whether any of it was opened
+  before the push can't be shown either way: a file's creation time says
+  nothing about whether it was read. Only for tests 14–18 (paper tests 4–5)
+  do the times show the signals arriving after the push. They also explain
+  why those runs were quick: each download began within a minute of the
+  push (the MIMIC downloads took 6–11 minutes; CODE-15% part 3 was
+  unpacked 21 minutes after the push), and the results were pushed 9–30
+  minutes after the plan. File times are weak evidence in any case: they are local
+  to one computer, they could be changed, and no one else can check them.
+  They are reported here because they are the only record there is.
 
   **Archived outside GitHub.** [`registration_evidence/`](registration_evidence/)
   holds a copy of GitHub's push log, the full commit log and a git
