@@ -1,4 +1,4 @@
-# An interpretable AF detector for 12-lead ECGs, compared head-to-head with deep learning and doctors
+# Interpretability costs accuracy at telling atrial fibrillation from atrial premature beats: an interpretable 12-lead ECG model against two neural networks
 
 [![tests](https://github.com/ryanqi588-code/ecg-arrhythmia-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/ryanqi588-code/ecg-arrhythmia-detection/actions/workflows/tests.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24238489.svg)](https://doi.org/10.5281/zenodo.24238489)
@@ -8,6 +8,27 @@ rhythm problem, and deep neural networks now detect it on ECGs about as
 well as cardiologists. But a network can't say *why* it called AF. How
 close can a model whose every input has a clinical name get, and where
 does it fall short?
+
+**Primary claim.** Interpretability has a measurable cost, and it is in
+telling AF from atrial premature beats (PACs): this model ranks AF
+against PACs worse than two neural networks, one published and one
+trained on the same data. This was seen first on doctor-labelled
+Chinese hospital ECGs (SPH, after test 11, about three times the ranking
+errors) and then pre-specified and confirmed on new US patients (test 18,
+1.4 times the ranking errors). Three limits apply:
+
+- **Test 18's labels are the ECG machine's, not a doctor's.** On the 159
+  AF recordings that another AF ECG of the same patient confirms, the
+  gap shrinks and its intervals include 0. The doctor-labelled SPH
+  evidence is larger but was found after its test, not pre-specified.
+- **The SPH and doctor comparisons used an earlier version** of the
+  model (commit `d8c5ce2`), not the one this repository releases.
+- **The released model's false-alarm rate on PACs hasn't been measured
+  on fresh doctor-labelled data** (see *Which model these numbers
+  describe*, below).
+
+The comparison with doctors is secondary: one test set, 13 AF cases,
+and the earlier model.
 
 **Approach.** A logistic regression on 11 named features of a 10 s
 12-lead ECG: how irregular the heartbeat is, whether a consistent P wave
@@ -31,17 +52,16 @@ also count the earlier tests in the [supplement](SUPPLEMENT.md#s1-full-test-log)
 
 Below, "test N" means the project's number.
 
-**Results.** The confirmatory result is test 18: the AF-vs-PAC gap first
-seen after test 11, pre-specified as a prediction and confirmed on new
-patients. Test 11's own pre-specified primary (overall AUC within 0.01
-of each network) was hard to fail and says little (see the test 11 row).
+**Results.** Test 18 is the confirmatory test of the primary claim.
+Test 11's own pre-specified primary (overall AUC within 0.01 of each
+network) was hard to fail and says little (see the test 11 row).
 
 | Test | Data (never used in development) | Result |
 |---|---|---|
 | **18: AF vs PAC, the confirmatory test**² | 2950 new US patients, MIMIC-IV-ECG (979 AF, 1971 PAC; machine labels) | **confirmed: worse than both networks at telling AF from PACs**, AUC 0.9070 against 0.9340 (CNN) and 0.9348 (Ribeiro), differences −0.0270 (95% CI −0.0379 to −0.0162) and −0.0279 (−0.0386 to −0.0174); 1.4 times the ranking errors here, against about 3 times at SPH (after the test); PAC called AF 13.7% against 8.9% and 11.5% (the adopted model's output; 1.0% more get "needs review") |
 | 9: AF detection¹ | 15,113 ECGs, Shandong Provincial Hospital (China) | sensitivity **98.4%** (95% CI 97.1–99.1%); false alarms **9.5%** on atrial premature beats, **0.1%** on normal ECGs; AUC 0.9958. Optimistic (spectrum bias): the only non-AF recordings were PACs and ECGs read as entirely normal, so other abnormal ECGs, common in practice, weren't tested |
 | 11: against deep learning¹ | the same ECGs, plus Ningbo (China) and CODE-15% (Brazil) | **worse at telling AF from atrial premature beats**: AF-vs-PAC AUC 0.9876 against 0.9960 for a published deep network and 0.9955 for a CNN trained on the same data, so **about three times as many AF–PAC pairs ranked the wrong way round** (1.2% vs 0.4%; calculated after the test), and 1.4–2.6 times as many false alarms on atrial premature beats. Pre-specified primary: overall AUC within the pre-set 0.01 of both networks (0.9958 vs 0.9984 and 0.9998), but with the networks near 1 and 13,905 of the 15,113 recordings normal ECGs, that margin was hard to miss |
-| 11: against doctors¹ | 793 Brazilian ECGs read by residents and students | caught as much AF as the best readers (12 of 13), at lower specificity (96.4% vs 98.8–99.7%). The two cardiologists made the gold standard, so they aren't compared |
+| 11: against doctors (secondary)¹ | 793 Brazilian ECGs read by residents and students | caught as much AF as the best readers (12 of 13), at lower specificity (96.4% vs 98.8–99.7%). The two cardiologists made the gold standard, so they aren't compared |
 | 12: fixing a failure test 11 exposed² | 18,875 ECGs, CODE-15% part 1 (Brazil) | false alarms 3.8% → **3.3%**, sensitivity unchanged (91.7%), AUC 0.9596 → 0.9707; adopted |
 | 17: follow-up to 12² | 18,883 ECGs, CODE-15% part 3 (Brazil) | when P waves can't be measured, "needs review" instead of a call: 215 false AF calls became "needs review", at the cost of 65 new flags and 16 AF calls; recordings needing a human look 1040 → 1105; adopted as an honest "can't tell" |
 
@@ -581,7 +601,8 @@ ranks AF–PAC pairs wrong 1.4–3 times as often as either network,
 depending on the hospital (pre-specified and confirmed in test 18), and the
 networks make 40–70% as many PAC
 false alarms. It does meet the pre-specified criterion (overall AUC within
-0.01 of both black boxes, a margin that was hard to fail), catches as much AF as the best human readers,
+0.01 of both black boxes, a margin that was hard to fail), catches as much AF as the best human readers
+(the earlier version, on 13 AF cases),
 and its errors can be traced to a named feature and a specific rule, as
 test 11's false alarms were. Against doctors it pays for its sensitivity
 with lower specificity.
@@ -881,7 +902,7 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   edit; CI runs it on every push, and anyone can run it in a full clone
   (`python check_registrations.py`, standard library only). It also maps
   the paper's test numbers to the project's (paper tests 1–5 are project
-  tests 9, 11, 12, 17 and 18, as in the [table at the top](#an-interpretable-af-detector-for-12-lead-ecgs-compared-head-to-head-with-deep-learning-and-doctors);
+  tests 9, 11, 12, 17 and 18, as in the [table at the top](#interpretability-costs-accuracy-at-telling-atrial-fibrillation-from-atrial-premature-beats-an-interpretable-12-lead-ecg-model-against-two-neural-networks);
   script names keep the project's numbers).
   It shows
   ([table](SUPPLEMENT.md#checking-the-pre-specification-commits)):
@@ -922,7 +943,11 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   [doi:10.5281/zenodo.24238490](https://doi.org/10.5281/zenodo.24238490), archived 2026-11-15 03:58 UTC),
   so the evidence survives even if GitHub's record changes. `git clone repo.bundle`
   rebuilds the history, and every commit hash above can be checked
-  against it.
+  against it; `python check_registrations.py --archived` runs the
+  timing check against the archived push log instead of GitHub's (CI
+  runs both). v1.0 was archived before tests 17 and 18, so its push log
+  can't confirm their timing: checked against it, those two tests are
+  "not found".
 - **Formal registration:** none. The study was not preregistered on
   OSF, a trial registry or similar. The pre-specification commits above,
   checked against GitHub's push log, are the only protocol record. (The

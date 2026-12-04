@@ -1,8 +1,9 @@
 # Supplement
 
 This supplement holds the work behind the main paper ([README](README.md)),
-which reports one story: an interpretable 12-lead AF model, compared
-head-to-head with deep learning and doctors (tests 9, 11 and 12). Here are
+which reports one claim: an interpretable 12-lead AF model tells AF from
+atrial premature beats less well than two neural networks (tests 9, 11,
+12, 17 and 18). Here are
 the beat detector it builds on, the earlier Holter, handheld and clinical
 models and the tests they failed or passed (tests 1–8), the calibration
 check, atrial flutter (test 10), a hybrid with a CNN (tests 13–15), and an

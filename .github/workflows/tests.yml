@@ -48,3 +48,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python check_registrations.py
+      - name: Check the same claims against the archived push log (registration_evidence/)
+        run: python check_registrations.py --archived

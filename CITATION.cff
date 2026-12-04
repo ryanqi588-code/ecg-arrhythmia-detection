@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "An interpretable AF detector for 12-lead ECGs, compared head-to-head with deep learning and doctors"
+title: "Interpretability costs accuracy at telling atrial fibrillation from atrial premature beats: an interpretable 12-lead ECG model against two neural networks"
 type: software
 authors:
   - family-names: Qi

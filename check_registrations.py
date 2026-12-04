@@ -22,6 +22,13 @@ Run it in a full clone (not shallow), with network access:
 Set GITHUB_TOKEN to avoid the unauthenticated rate limit (60 requests an
 hour; the script needs one request per 100 pushes). Standard library only.
 
+Without GitHub (for example in a clone of the archived repo.bundle):
+    python check_registrations.py --archived
+reads the push log saved in registration_evidence/ instead of the live API,
+after checking it against registration_evidence/SHA256SUMS. A test pushed
+after that log was saved shows as "not found", so the archive must be
+refreshed (export_registration_evidence.py) after every new test.
+
 What this can't show: when the test data were downloaded or opened. Data
 sources (PhysioNet, figshare, Zenodo) keep no public download log. What it
 does show is that each registered plan was public, in a form that can't
@@ -101,6 +108,21 @@ def activity():
     return sorted(events, key=lambda e: e["timestamp"])
 
 
+ARCHIVE = "registration_evidence"
+
+
+def archived_activity():
+    """The push log saved by export_registration_evidence.py, checked against its SHA256SUMS."""
+    import hashlib
+    raw = open(f"{ARCHIVE}/github_push_log.json", "rb").read()
+    sums = dict(line.split()[::-1] for line in open(f"{ARCHIVE}/SHA256SUMS") if line.strip())
+    if hashlib.sha256(raw).hexdigest() != sums.get("github_push_log.json"):
+        sys.exit(f"{ARCHIVE}/github_push_log.json doesn't match {ARCHIVE}/SHA256SUMS")
+    events = sorted(json.loads(raw), key=lambda e: e["timestamp"])
+    print(f"Archived push log ({ARCHIVE}/), last event {events[-1]['timestamp']}")
+    return events
+
+
 def first_push(sha, pushes):
     for e in pushes:
         if known(e["after"]) and is_ancestor(sha, e["after"]):
@@ -116,7 +138,8 @@ def diff_summary(a, b):
 def main():
     if git("rev-parse", "--is-shallow-repository").stdout.strip() == "true":
         sys.exit("This is a shallow clone; run `git fetch --unshallow` first.")
-    pushes = [e for e in activity() if e["activity_type"] in ("push", "force_push", "branch_creation")
+    events = archived_activity() if "--archived" in sys.argv else activity()
+    pushes = [e for e in events if e["activity_type"] in ("push", "force_push", "branch_creation")
               and e["ref"] == "refs/heads/main"]
     head = git("rev-parse", "origin/main", check=False).stdout.strip() or "HEAD"
 

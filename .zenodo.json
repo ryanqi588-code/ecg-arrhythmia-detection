@@ -1,13 +1,26 @@
 {
-  "title": "An interpretable AF detector for 12-lead ECGs, compared head-to-head with deep learning and doctors",
+  "title": "Interpretability costs accuracy at telling atrial fibrillation from atrial premature beats: an interpretable 12-lead ECG model against two neural networks",
   "upload_type": "software",
-  "description": "Code, results and registration evidence for an interpretable atrial fibrillation (AF) detector for 10 s 12-lead ECGs (logistic regression on named rhythm, P-wave and fibrillatory-activity features), tested against two deep networks and doctors. Each fresh-data test was committed and pushed before its data were opened and run once. The folder registration_evidence/ preserves the evidence outside GitHub: GitHub's server-side push log for the repository, the full commit log, and a git bundle of the history, with SHA-256 checksums; check_registrations.py re-checks the claims.",
+  "description": "Code, results and pre-specification evidence for an interpretable atrial fibrillation (AF) detector for 10 s 12-lead ECGs (logistic regression on named rhythm, P-wave and fibrillatory-activity features). Primary claim: the interpretable model tells AF from atrial premature beats less well than two neural networks, pre-specified and confirmed on new patients (test 18; machine labels). Each fresh-data test was pre-specified in a commit pushed to GitHub before its data were opened, and run once; this was not formal preregistration. The folder registration_evidence/ preserves the evidence outside GitHub: GitHub's server-side push log for the repository, the full commit log, and a git bundle of the history, with SHA-256 checksums; check_registrations.py --archived re-checks the claims against them.",
   "creators": [
-    {"name": "Qi, Ryan"}
+    {
+      "name": "Qi, Ryan"
+    }
   ],
   "license": "MIT",
-  "keywords": ["atrial fibrillation", "electrocardiogram", "ECG", "interpretable machine learning", "pre-registration", "reproducibility"],
+  "keywords": [
+    "atrial fibrillation",
+    "electrocardiogram",
+    "ECG",
+    "interpretable machine learning",
+    "pre-specified analysis",
+    "reproducibility"
+  ],
   "related_identifiers": [
-    {"identifier": "https://github.com/ryanqi588-code/ecg-arrhythmia-detection", "relation": "isSupplementTo", "scheme": "url"}
+    {
+      "identifier": "https://github.com/ryanqi588-code/ecg-arrhythmia-detection",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
   ]
 }
