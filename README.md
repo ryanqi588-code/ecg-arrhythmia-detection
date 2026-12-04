@@ -12,28 +12,66 @@ does it fall short?
 **Approach.** A logistic regression on 11 named features of a 10 s
 12-lead ECG: how irregular the heartbeat is, whether a consistent P wave
 comes before each beat, and how much fibrillatory activity is left
-between beats. Every test was fixed in a commit before its data were
-opened, and run once.
+between beats. Every test was pre-specified in a timestamped public
+commit before its data were opened, checked against GitHub's push log,
+and run once. This is not formal preregistration (nothing was lodged
+with OSF or a trial registry; [details](#open-science-and-ethics)).
 
-**Results.**
+**Test numbers.** The paper numbers its five tests 1–5; this repository,
+its scripts and the supplement keep the project's own numbers, which
+also count the earlier tests in the [supplement](SUPPLEMENT.md#s1-full-test-log):
+
+| Paper test | Project test | What it tests | Script |
+|---|---|---|---|
+| 1 | 9 | AF detection on 15,113 hospital ECGs (SPH) | [`afib_sph_test.py`](afib_sph_test.py) |
+| 2 | 11 | against two neural networks and doctors | [`afib_comparison_test.py`](afib_comparison_test.py) |
+| 3 | 12 | the fix for unmeasurable P waves | [`afib_unmeasured_test.py`](afib_unmeasured_test.py) |
+| 4 | 17 | "needs review" when P waves can't be measured | [`afib_abstain_test.py`](afib_abstain_test.py) |
+| 5 | 18 | AF vs atrial premature beats against both networks, on new patients | [`afib_afpac_test.py`](afib_afpac_test.py) |
+
+Below, "test N" means the project's number.
+
+**Results.** The confirmatory result is test 18: the AF-vs-PAC gap first
+seen after test 11, pre-specified as a prediction and confirmed on new
+patients. Test 11's own pre-specified primary (overall AUC within 0.01
+of each network) was hard to fail and says little (see the test 11 row).
 
 | Test | Data (never used in development) | Result |
 |---|---|---|
-| 9: AF detection¹ | 15,113 ECGs, Shandong Provincial Hospital (China) | sensitivity **98.4%** (95% CI 97.1–99.1%); false alarms **9.5%** on atrial premature beats, **0.1%** on normal ECGs; AUC 0.996 |
-| 11: against deep learning¹ | the same ECGs, plus Ningbo (China) and CODE-15% (Brazil) | **worse at telling AF from atrial premature beats**: AF-vs-PAC AUC 0.988 against 0.996 for both a published deep network and a CNN trained on the same data, so **about three times as many AF–PAC pairs ranked the wrong way round** (1.2% vs 0.4%; calculated after the test), and 1.4–2.6 times as many false alarms on atrial premature beats. Registered primary: overall AUC within the pre-set 0.01 of both networks (0.996 vs 0.998 and 1.000) |
-| 11: against doctors¹ | 793 Brazilian ECGs read by cardiologists, residents and students | caught as much AF as the best readers (12 of 13), at lower specificity (96.4% vs 98.8–100%) |
-| 12: fixing a failure test 11 exposed² | 18,875 ECGs, CODE-15% part 1 (Brazil) | false alarms 3.8% → **3.3%**, sensitivity unchanged (91.7%), AUC 0.960 → 0.971; adopted |
+| **18: AF vs PAC, the confirmatory test**² | 2950 new US patients, MIMIC-IV-ECG (979 AF, 1971 PAC; machine labels) | **confirmed: worse than both networks at telling AF from PACs**, AUC 0.9070 against 0.9340 (CNN) and 0.9348 (Ribeiro), differences −0.0270 (95% CI −0.0379 to −0.0162) and −0.0279 (−0.0386 to −0.0174); 1.4 times the ranking errors here, against about 3 times at SPH (after the test); PAC called AF 13.7% against 8.9% and 11.5% (the adopted model's output; 1.0% more get "needs review") |
+| 9: AF detection¹ | 15,113 ECGs, Shandong Provincial Hospital (China) | sensitivity **98.4%** (95% CI 97.1–99.1%); false alarms **9.5%** on atrial premature beats, **0.1%** on normal ECGs; AUC 0.9958. Optimistic (spectrum bias): the only non-AF recordings were PACs and ECGs read as entirely normal, so other abnormal ECGs, common in practice, weren't tested |
+| 11: against deep learning¹ | the same ECGs, plus Ningbo (China) and CODE-15% (Brazil) | **worse at telling AF from atrial premature beats**: AF-vs-PAC AUC 0.9876 against 0.9960 for a published deep network and 0.9955 for a CNN trained on the same data, so **about three times as many AF–PAC pairs ranked the wrong way round** (1.2% vs 0.4%; calculated after the test), and 1.4–2.6 times as many false alarms on atrial premature beats. Pre-specified primary: overall AUC within the pre-set 0.01 of both networks (0.9958 vs 0.9984 and 0.9998), but with the networks near 1 and 13,905 of the 15,113 recordings normal ECGs, that margin was hard to miss |
+| 11: against doctors¹ | 793 Brazilian ECGs read by residents and students | caught as much AF as the best readers (12 of 13), at lower specificity (96.4% vs 98.8–99.7%). The two cardiologists made the gold standard, so they aren't compared |
+| 12: fixing a failure test 11 exposed² | 18,875 ECGs, CODE-15% part 1 (Brazil) | false alarms 3.8% → **3.3%**, sensitivity unchanged (91.7%), AUC 0.9596 → 0.9707; adopted |
 | 17: follow-up to 12² | 18,883 ECGs, CODE-15% part 3 (Brazil) | when P waves can't be measured, "needs review" instead of a call: 215 false AF calls became "needs review", at the cost of 65 new flags and 16 AF calls; recordings needing a human look 1040 → 1105; adopted as an honest "can't tell" |
-| 18: test 11's AF-vs-PAC finding, registered | 2950 new US patients, MIMIC-IV-ECG (979 AF, 1971 PAC; machine labels) | **confirmed: worse than both networks at telling AF from PACs**, AUC 0.907 against 0.934 (CNN) and 0.935 (Ribeiro), differences −0.027 (95% CI −0.038 to −0.016) and −0.028 (−0.039 to −0.017); 1.4 times the ranking errors here, against about 3 times at SPH (after the test); PAC called AF 13.7% against 8.9% and 11.5% (the adopted model's output; 1.0% more get "needs review") |
 
 ¹ The model version before the fix (commit `d8c5ce2`, cutoff 0.4736).
 
-² Test 12 compares that version with the adopted model, which adds the fix for unmeasurable P waves (cutoff 0.4309; [specification](#final-model-specification)). Test 17 adds the "needs review" output to the adopted model.
+² Test 12 compares that version with the adopted model, which adds the fix for unmeasurable P waves (cutoff 0.4309; [specification](#final-model-specification)). Test 17 adds the "needs review" output to the adopted model. Test 18 ran the adopted model with "needs review".
+
+**Which model these numbers describe.** The headline SPH, Ningbo and
+doctor results (tests 9 and 11) are for the earlier version, commit
+`d8c5ce2` (cutoff 0.4736). The model this repository releases and
+recommends is the adopted one: the fix for unmeasurable P waves (cutoff
+0.4309) plus "needs review". It has never had a fresh test on SPH, Ningbo
+or the CODE test set, so there is no fresh comparison of it with the
+doctors. Its only fresh tests with PAC recordings are at one US hospital,
+MIMIC-IV-ECG (test 18, and tests 14–16 in the supplement, which ran it
+without "needs review"), whose labels are the ECG machine's statements,
+not a doctor's; and 447 Holter crops from 14 patients in INCART (test 13,
+9.2% called AF; two patients supply 410 crops). Its other fresh tests
+(12, 17, and test 13's CODE-15% part) have no PAC label. So its PAC false-alarm rate
+on doctor-labelled 10 s ECGs has not been measured on fresh data.
+Re-scored on the already-used sets during later development (a
+re-analysis, not a test; without "needs review";
+[`results/afib_hybrid_preview.csv`](results/afib_hybrid_preview.csv)),
+it caught 98.8% of SPH AF and called 8.9% of SPH and 25.2% of Ningbo PAC
+recordings AF, close to the tested version's 98.4%, 9.5% and 24.5%.
 
 **Conclusion.** The interpretable model's real cost is atrial premature
 beats (PACs): it ranks AF against PACs worse than either network and
 makes more PAC false alarms. First seen after test 11 (about three times
-the ranking errors at SPH), this was then registered and confirmed on
+the ranking errors at SPH), this was then pre-specified and confirmed on
 2950 new patients at a US hospital (test 18), where the gap was smaller
 (1.4 times the ranking errors). Its overall
 AUC is close to theirs only because normal ECGs, which every model gets
@@ -44,7 +82,7 @@ and this model's worst of all: it called 14 of 26 such recordings AF,
 against 5 for each network (a split after the test). Each of its errors
 can be traced to a named feature.
 
-This paper reports tests 9, 11 and 12, test 17 (a follow-up to 12) and test 18 (test 11's AF-vs-PAC finding, registered). The project ran eighteen tests in
+This paper reports tests 9, 11 and 12, test 17 (a follow-up to 12) and test 18 (test 11's AF-vs-PAC finding, pre-specified and confirmed). The project ran eighteen tests in
 all, several of which failed; the beat detector, the earlier Holter,
 handheld and clinical models, atrial flutter, and a hybrid with a CNN
 are in the [supplement](SUPPLEMENT.md), with the
@@ -57,10 +95,14 @@ are in the [supplement](SUPPLEMENT.md), with the
 - **Development and test data are kept apart.** Every design decision is
   made on data that has already been used (by cross-validation grouped by
   record or patient). Each test uses data that was never used before.
-- **Each test is registered and run once.** The test script, including
-  how recordings are chosen (from labels or headers only), the models and
-  their cutoffs, is committed before the test data is downloaded or
-  opened, then run once. Its results are reported whatever they are.
+- **Each test is pre-specified and run once.** The test script, including
+  how recordings are chosen (from labels or headers only), the models,
+  their cutoffs and the primary result, is committed and pushed to the
+  public GitHub repository before the test data is downloaded or opened,
+  then run once. The order is checked against GitHub's server-side push
+  log, not git's own timestamps ([details](#open-science-and-ethics)).
+  This is not formal preregistration: nothing was lodged with OSF or a
+  trial registry. Each test's results are reported whatever they are.
   Analyses after a run only describe the errors; nothing is changed in
   response. A new idea needs new data.
 - **Cutoffs aim at 95% sensitivity.** A missed AF episode matters more than
@@ -152,8 +194,8 @@ of its releases, so its AF labels couldn't be trusted.)
 
 | SPH (15,113 scored: 671 AF, 537 PAC, 13,905 normal; 14,636 patients) | Catches AF (95% CI) | False alarms, PAC (95% CI) | False alarms, normal | ROC AUC |
 |---|---|---|---|---|
-| **12-lead model (registered primary)** | **98.4%** (97.1–99.1%) | **9.5%** (7.3–12.3%) | **0.1%** | **0.996** |
-| Previous version (beats and P waves from lead II only; test 8) | 96.9% (95.3–97.9%) | 21.0% (17.8–24.7%) | 1.0% | 0.993 |
+| **12-lead model (pre-specified primary)** | **98.4%** (97.1–99.1%) | **9.5%** (7.3–12.3%) | **0.1%** | **0.9958** |
+| Previous version (beats and P waves from lead II only; test 8) | 96.9% (95.3–97.9%) | 21.0% (17.8–24.7%) | 1.0% | 0.9931 |
 
 ![SPH ROC](figures/afib_sph_test_roc.png)
 
@@ -168,8 +210,16 @@ of its releases, so its AF labels couldn't be trusted.)
   are 5% of the PAC group but gave 14 of its 51 false alarms.
 - **Sensitivity didn't pay for it:** 11 missed AF against 21, and false
   alarms on normal ECGs fell from 139 to 12 of 13,905.
-- **The model itself got better** (AUC 0.996 vs 0.993), rather than the
+- **The model itself got better** (AUC 0.9958 vs 0.9931), rather than the
   cutoff moving.
+- **These numbers are optimistic (spectrum bias).** Apart from PACs, the
+  only non-AF recordings were those whose only statement was "Normal
+  ECG". Practice includes many other abnormal ECGs (other arrhythmias,
+  conduction blocks, pacing, noise), and test 11's Ningbo and CODE results
+  show more false alarms where those are present. So the 0.1% false-alarm
+  rate on normal ECGs won't carry over, and the AUC is dominated by 13,905
+  easy normal recordings. The PAC false-alarm rate is the more useful
+  number from this test.
 
 ## 3. Test 11: against deep learning and doctors
 
@@ -187,9 +237,13 @@ Test 11 compares the 12-lead model with:
   gains, since only the model differs.
 - **Doctors**: on the CODE test set (827 Brazilian ECGs; gold standard
   from two cardiologists, a third deciding disagreements), the AF calls
-  of the two cardiologists, two 4th-year cardiology residents, two
-  3rd-year emergency residents and two 5th-year medical students,
-  released with that dataset.
+  of two 4th-year cardiology residents, two 3rd-year emergency residents
+  and two 5th-year medical students, released with that dataset. The two
+  cardiologists' own calls are released too, but the gold standard is
+  their shared diagnosis wherever they agree, settled by a senior
+  specialist who saw both annotations where they don't, so they are
+  graded against labels they mostly made and aren't independent
+  readers.
 
 Every model got its cutoff from the same development data by the same
 rule, and all were scored on the same recordings: those this model could
@@ -222,35 +276,39 @@ pool the 1500 were drawn from. The data are left as tested.
 
 | | This model | Same-data CNN | Ribeiro's network |
 |---|---|---|---|
-| SPH AF-vs-PAC AUC (after the test) | **0.988** | 0.996 | 0.996 |
+| SPH AF-vs-PAC AUC (after the test) | **0.9876** | 0.9955 | 0.9960 |
 | SPH AF–PAC pairs ranked wrong (after the test) | **1.24%** | 0.45% | 0.40% |
-| SPH ROC AUC (registered primary) | 0.996 | 1.000 | 0.998 |
+| SPH ROC AUC (pre-specified primary) | 0.9958 | 0.9998 | 0.9984 |
 | SPH AF caught | 98.4% (97.1–99.1) | 99.7% (98.9–99.9) | 99.0% (97.9–99.5) |
 | SPH PAC called AF | 9.5% (7.3–12.3) | **3.7%** (2.4–5.7) | 6.0% (4.3–8.3) |
 | SPH normal called AF | 0.1% | 0.0% | 0.0% |
 | Ningbo PAC called AF | 24.5% (22.0–27.2) | **10.1%** (8.4–12.1) | 17.1% (14.9–19.5) |
 | Ningbo sinus called AF | 1.9% | 1.3% | 0.4% |
-| CODE-15% ROC AUC | 0.964 | 0.973 | – |
+| CODE-15% ROC AUC | 0.9642 | 0.9734 | – |
 | CODE-15% AF caught | 92.0% (89.0–94.2) | 92.5% (89.5–94.6) | – |
 | CODE-15% non-AF called AF | 4.2% | 4.6% | – |
 
 ![Comparison](figures/afib_comparison.png)
 
 - **The networks tell AF from atrial premature beats better**
-  (calculated after the test, so not registered here; test 18 below registered it and confirmed it on new patients;
+  (calculated after the test, so not pre-specified here; test 18 below pre-specified it and confirmed it on new patients;
   [`afib_comparison_afpac.py`](afib_comparison_afpac.py)). On SPH's 671
-  AF and 537 PAC recordings this model's AF-vs-PAC AUC is 0.988, against
-  0.996 for both networks (difference 0.008, 95% CI 0.002 to 0.016
-  against Ribeiro's and 0.001 to 0.016 against the CNN). It ranks 1.24%
+  AF and 537 PAC recordings this model's AF-vs-PAC AUC is 0.9876, against
+  0.9960 for Ribeiro's network and 0.9955 for the CNN (difference 0.0084,
+  95% CI 0.0019 to 0.0156, and 0.0079, 0.0009 to 0.0156). It ranks 1.24%
   of AF–PAC pairs the wrong way round against 0.40% and 0.45%, which is
   3.1 and 2.8 times as many errors (95% CI 1.3 to 8.9 and 1.2 to 8.7).
   The overall AUC below hides this because 13,905 of SPH's 15,113
   recordings are normal ECGs that every model ranks correctly.
-- **Registered primary result: close.** On SPH this model's AUC is
+- **Pre-specified primary result: close, but it says little.** On SPH this model's AUC is
   0.0040 below the CNN's (95% CI −0.0086 to −0.0005) and 0.0026 below
   Ribeiro's (−0.0077 to +0.0022). Both intervals stay above −0.01, so it
   meets the pre-set closeness margin against both. But against the CNN
-  the gap is statistically real: the black box does rank better.
+  the gap is statistically real: the black box does rank better. And the
+  margin was hard to fail: the CNN's AUC is 0.9998, and 13,905 of the
+  15,113 recordings are normal ECGs that every model ranks correctly, so
+  a 0.01 margin at this ceiling says little. The informative comparison
+  is AF against PACs, above, which test 18 then pre-specified.
 - **The gap is in atrial premature beats.** At their own cutoffs both
   networks catch at least as much AF and call far fewer PAC recordings
   AF: on SPH 3.7% and 6.0% against 9.5%, and on Ningbo, a hospital none
@@ -264,10 +322,10 @@ pool the 1500 were drawn from. The data are left as tested.
   | SPH PAC recordings | This model | Ribeiro's network | Same-data CNN |
   |---|---|---|---|
   | PAC only (235): called AF | **8.1%** | 2.6% | 1.3% |
-  | PAC only: AF-vs-PAC AUC | 0.987 | 0.997 | 1.000 |
+  | PAC only: AF-vs-PAC AUC | 0.9865 | 0.9973 | 0.9999 |
   | Other findings, no ventricular ectopy (276): called AF | 6.5% | 7.6% | 4.3% |
   | Ventricular premature complexes too (26): called AF | **53.8%** | 19.2% | 19.2% |
-  | Ventricular premature complexes too: AF-vs-PAC AUC | 0.964 | 0.989 | 0.962 |
+  | Ventricular premature complexes too: AF-vs-PAC AUC | 0.9644 | 0.9887 | 0.9621 |
 
   On PAC-only recordings both networks are clearly better: this model has
   5.5 and 6.8 more false alarms per 100 (95% CI +2.3 to +8.9 and +3.6 to
@@ -276,10 +334,10 @@ pool the 1500 were drawn from. The data are left as tested.
   ventricular ectopy is the hardest group for all three models. This
   model's false-alarm rate there is far higher (difference +34.6 points
   against each network, CI +9.5 to +57.7 against Ribeiro's), but the CNN
-  ranks this group no better (AUC 0.962). It has only 26 recordings.
-- **Test 18 registered the AF-vs-PAC finding and confirmed it on new
+  ranks this group no better (AUC 0.9621). It has only 26 recordings.
+- **Test 18 pre-specified the AF-vs-PAC finding and confirmed it on new
   patients.** The AF-vs-PAC comparison above was calculated after the
-  test, so it was registered as a prediction ([`afib_afpac_test.py`](afib_afpac_test.py),
+  test, so it was pre-specified as a prediction ([`afib_afpac_test.py`](afib_afpac_test.py),
   `9d6edc8`, with the list of recordings, before any signal was
   downloaded): on new MIMIC-IV-ECG patients (Boston, USA; one recording
   each, chosen from the machine reports by test 16's rules, leaving out
@@ -289,20 +347,20 @@ pool the 1500 were drawn from. The data are left as tested.
 
   | MIMIC-IV-ECG, new patients (979 AF, 1971 PAC) | This model | Same-data CNN | Ribeiro's network |
   |---|---|---|---|
-  | AF-vs-PAC AUC | **0.907** | 0.934 | 0.935 |
-  | This model minus network (95% CI) | | −0.027 (−0.038 to −0.016) ✓ | −0.028 (−0.039 to −0.017) ✓ |
+  | AF-vs-PAC AUC | **0.9070** | 0.9340 | 0.9348 |
+  | This model minus network (95% CI) | | −0.0270 (−0.0379 to −0.0162) ✓ | −0.0279 (−0.0386 to −0.0174) ✓ |
   | Pairs ranked wrong | 9.3% | 6.6% | 6.5% |
   | PAC called AF (model's output) | 13.7% | 8.9% | 11.5% |
   | AF called AF (model's output) | 83.0% | 86.9% | 84.6% |
   | Needs review, no call (AF / PAC) | 3.2% / 1.0% | – | – |
-  | As registered, probability ≥ cutoff (PAC called AF / AF caught) | 14.7% / 86.1% | 8.9% / 86.9% | 11.5% / 84.6% |
+  | As pre-specified, probability ≥ cutoff (PAC called AF / AF caught) | 14.7% / 86.1% | 8.9% / 86.9% | 11.5% / 84.6% |
 
   The adopted model makes no call when it can't measure P waves ("needs
   review", added in test 17): 51 recordings here, 31 AF and 20 PAC. The
-  registered secondary rates counted every recording by its probability
+  pre-specified secondary rates counted every recording by its probability
   alone, so those 51 were counted as AF or not AF (30 of the AF and 18
   of the PAC were over the cutoff). The first three rows, added after the
-  test, count what the model actually returns; the registered row is kept
+  test, count what the model actually returns; the pre-specified row is kept
   for the record. The networks always make a call. The primary AUC
   comparison ranks probabilities and is unaffected.
 
@@ -310,8 +368,8 @@ pool the 1500 were drawn from. The data are left as tested.
   SPH's: 1.4 times the ranking errors, not about 3 times. MIMIC's labels
   are the ECG machine's, and on the 159 AF recordings confirmed by
   another AF ECG of the patient within 24 hours the differences shrink
-  and their intervals include 0 (−0.004, −0.017 to +0.010 against the
-  CNN; −0.008, −0.019 to +0.004 against Ribeiro's), so part of the gap
+  and their intervals include 0 (−0.0043, −0.0168 to +0.0102 against the
+  CNN; −0.0075, −0.0191 to +0.0035 against Ribeiro's), so part of the gap
   may come from doubtful machine labels. But SPH's labels came from
   physicians and showed a larger gap, so doubtful machine labels can't
   explain all of it; and the confirmed-AF group (159) is small, so its
@@ -321,8 +379,8 @@ pool the 1500 were drawn from. The data are left as tested.
   this model's 9.5% at SPH is 24.5% at Ningbo, so the SPH figure
   shouldn't be quoted as general.
 - **In Brazilian primary care the gap looks small, but the labels may
-  flatter this model.** On CODE-15% this model's AUC is 0.009 below the
-  CNN's (−0.019 to +0.001), with the same sensitivity and slightly fewer
+  flatter this model.** On CODE-15% this model's AUC is 0.0092 below the
+  CNN's (−0.0190 to +0.0010), with the same sensitivity and slightly fewer
   false alarms (4.2% vs 4.6%). But CODE's AF label wasn't simply the
   cardiologist's: when the cardiologist reported AF and the automatic
   analysis didn't, it was kept only if the RR intervals varied enough;
@@ -352,8 +410,6 @@ score; 13 AF, so every sensitivity has a wide interval):
 
 | Reader | AF caught | Specificity |
 |---|---|---|
-| Cardiologist 1 | 10/13 | 100% |
-| Cardiologist 2 | 12/13 | 99.7% |
 | Cardiology residents | 10/13 | 99.6% |
 | Emergency residents | 8/13 | 99.7% |
 | Medical students | 12/13 | 98.8% |
@@ -364,9 +420,14 @@ score; 13 AF, so every sensitivity has a wide interval):
 
 This model catches as many of the 13 AF cases as the best readers, but
 it's set for 95% sensitivity, and its specificity (96.4%, 28 false alarms
-in 780) is below every doctor's (98.8–100%). It can't trade down to the
-doctors' operating point: at least 8 non-AF ECGs score higher than every
+in 780) is below every independent reader's (98.8–99.7%). It can't trade
+down to the doctors' operating point: at least 8 non-AF ECGs score higher than every
 AF case.
+
+The two cardiologists aren't in the table because they made the gold
+standard (above). Graded against it they caught 10 and 12 of 13 at
+100% and 99.7% specificity
+([`results/afib_comparison_doctors.csv`](results/afib_comparison_doctors.csv)).
 
 **Why (error analysis after the run; nothing was changed in response).**
 Most of those confident false alarms have `p_match_mean` of exactly 0.
@@ -408,7 +469,7 @@ than 2 points.
 
 | CODE-15% part 1 | Model of tests 9–11 | With the fix |
 |---|---|---|
-| ROC AUC | 0.960 | **0.971** |
+| ROC AUC | 0.9596 | **0.9707** |
 | AF caught | 91.7% (88.4–94.2) | 91.7% (88.4–94.2) |
 | Non-AF called AF | 3.8% (695 of 18,524) | **3.3%** (614) |
 | Non-AF with unmeasurable P waves called AF | 100% (266 of 266) | **75.9%** (202) |
@@ -416,7 +477,7 @@ than 2 points.
 
 - **Both conditions met; the fix is adopted.** False alarms fell by 0.44
   points (95% CI −0.57 to −0.31) with sensitivity unchanged (difference
-  0.00, CI −0.86 to +0.83); AUC rose by 0.011 (CI 0.010 to 0.013).
+  0.00, CI −0.86 to +0.83); AUC rose by 0.0111 (CI 0.0095 to 0.0129).
 - **It doesn't touch PAC false alarms**, which CODE-15% can't measure (it
   has no PAC label), and three in four unmeasurable non-AF recordings are
   still called AF.
@@ -432,7 +493,7 @@ lost a quarter of these AF and raised PAC false alarms from 16.2% to
 20.1%, and retraining on all seven used sources removed only 35 of 286
 such false alarms. So the rule tested was to make no call: such a
 recording gets **"needs review"**, with the model otherwise unchanged
-([`afib_abstain_test.py`](afib_abstain_test.py), registered `8884656`
+([`afib_abstain_test.py`](afib_abstain_test.py), pre-specified in `8884656`
 before CODE-15% part 3 was downloaded; previews on parts 0–2 are in the
 script). Two limits were fixed in advance: false AF calls must fall by
 more than half a point (interval below −0.5), and fewer than 3% of
@@ -474,10 +535,10 @@ already shown drops of 1.1–1.3 points.
 **What interpretability costs, measured instead of assumed.** The cost
 is in telling AF from atrial premature beats: the transparent model
 ranks AF–PAC pairs wrong 1.4–3 times as often as either network,
-depending on the hospital (registered and confirmed in test 18), and the
+depending on the hospital (pre-specified and confirmed in test 18), and the
 networks make 40–70% as many PAC
-false alarms. It does meet the registered criterion (overall AUC within
-0.01 of both black boxes), catches as much AF as the best human readers,
+false alarms. It does meet the pre-specified criterion (overall AUC within
+0.01 of both black boxes, a margin that was hard to fail), catches as much AF as the best human readers,
 and its errors can be traced to a named feature and a specific rule, as
 test 11's false alarms were. Against doctors it pays for its sensitivity
 with lower specificity.
@@ -612,13 +673,17 @@ How SPH differs from the development data:
 
 | SPH subgroup (test 9) | AF caught | PAC called AF | Normal called AF | AUC |
 |---|---|---|---|---|
-| All | 98.4% (97–99%), n=671 | 9.5% (7–12%), n=537 | 0.1%, n=13,905 | 0.996 |
-| Female | 97.6% (95–99%), n=251 | 11.6% (8–17%), n=216 | 0.1%, n=6284 | 0.998 |
-| Male | 98.8% (97–99%), n=420 | 8.1% (6–12%), n=321 | 0.1%, n=7621 | 0.995 |
-| Age 18–49 | 100% (94–100%), n=56 | 10.6% (6–18%), n=94 | 0.1%, n=8091 | 1.000 |
-| Age 50–64 | 98.7% (96–100%), n=228 | 9.9% (6–16%), n=131 | 0.0%, n=4115 | 0.998 |
-| Age 65–79 | 97.6% (95–99%), n=289 | 7.1% (4–11%), n=212 | 0.2%, n=1478 | 0.993 |
-| Age 80+ | 99.0% (94–100%), n=98 | 13.0% (8–21%), n=100 | 0.5% (0–3%), n=221 | 0.992 |
+| All | 98.4% (97–99%), n=671 | 9.5% (7–12%), n=537 | 0.1%, n=13,905 | 0.9958 |
+| Female | 97.6% (95–99%), n=251 | 11.6% (8–17%), n=216 | 0.1%, n=6284 | 0.9977 |
+| Male | 98.8% (97–99%), n=420 | 8.1% (6–12%), n=321 | 0.1%, n=7621 | 0.9946 |
+| Age 18–49 | 100% (94–100%), n=56 | 10.6% (6–18%), n=94 | 0.1%, n=8091 | 0.99998* |
+| Age 50–64 | 98.7% (96–100%), n=228 | 9.9% (6–16%), n=131 | 0.0%, n=4115 | 0.9982 |
+| Age 65–79 | 97.6% (95–99%), n=289 | 7.1% (4–11%), n=212 | 0.2%, n=1478 | 0.9927 |
+| Age 80+ | 99.0% (94–100%), n=98 | 13.0% (8–21%), n=100 | 0.5% (0–3%), n=221 | 0.9917 |
+
+\* 7 of 458,360 AF–non-AF pairs ranked the wrong way round; shown to 5
+decimals because it rounds to 1.0000. Every subgroup's AUC is
+inflated by the same normal-only comparison group as test 9's.
 
 - **AF detection holds across sex and age**: sensitivity is 97.6–100% in
   every group, with overlapping intervals.
@@ -697,8 +762,8 @@ count, flags units with `af.p_unmeasured`, and asserts that the
 coefficients, means, SDs, fills and cutoff come out as published. On the
 10,628 development units both rules flag the same 100 (each with at most
 2 usable beats), so the exported table is identical either way. The
-development script (`afib_fa_dev.py`) and the registered scripts of tests
-12 and 17 keep the old rule, to reproduce past results. The probabilities are not calibrated risks
+development script (`afib_fa_dev.py`) and the pre-specified test scripts of
+tests 12 and 17 keep the old rule, to reproduce past results. The probabilities are not calibrated risks
 ([supplement S6](SUPPLEMENT.md#s6-calibration)).
 
 ### Usability
@@ -758,30 +823,32 @@ development script (`afib_fa_dev.py`) and the registered scripts of tests
 - **Protocol:** for each fresh-data test, the test script, which fixes
   the recordings, models, cutoffs and primary results, was committed
   before the test data were opened, and the test was run once.
-  Registration commits: test 2 `efc7dfa`, 3 `d52e2f5`, 4 `5f92136`,
+  Pre-specification commits: test 2 `efc7dfa`, 3 `d52e2f5`, 4 `5f92136`,
   5 `23da508`, 6 `e1b24b9`, 7 `dba1e05`, 8 `fa9efa8`, 9 `759d00c`,
   10 `85c65d2`, 11 `d8c5ce2`, 12 `6da6e6b`, 13 `007f6ab`, 14 `9d82cbf`,
   15 `041a560`, 16 `ba3839e`, MIMIC label check `e14302f`, 17 `8884656`, 18 `9d6edc8`, each followed
-  by its results commit. Test 1 (LTAFDB) has no separate registration
-  commit. The exceptions to the protocol in the earlier tests are
+  by its results commit. Test 1 (LTAFDB) has no separate
+  pre-specification commit. The exceptions to the protocol in the earlier tests are
   disclosed in the supplement where they happen.
-- **Checking the registrations:** git commit times are set by the
+- **Checking the pre-specification commits:** git commit times are set by the
   author's computer, so on their own they prove nothing.
   [`check_registrations.py`](check_registrations.py) checks the claims
   against GitHub's server-side log of pushes, which the author can't
   edit; CI runs it on every push, and anyone can run it in a full clone
   (`python check_registrations.py`, standard library only). It also maps
   the paper's test numbers to the project's (paper tests 1–5 are project
-  tests 9, 11, 12, 17 and 18; script names keep the project's numbers).
+  tests 9, 11, 12, 17 and 18, as in the [table at the top](#an-interpretable-af-detector-for-12-lead-ecgs-compared-head-to-head-with-deep-learning-and-doctors);
+  script names keep the project's numbers).
   It shows
-  ([table](SUPPLEMENT.md#checking-the-registrations)):
-  - for tests 8–18 and the label check, the registration was public on
-    GitHub in an earlier push than the results (98 seconds to 2.3 hours
+  ([table](SUPPLEMENT.md#checking-the-pre-specification-commits)):
+  - for tests 8–18 and the label check, the pre-specification commit was
+    public on GitHub in an earlier push than the results (98 seconds to 2.3 hours
     earlier); for tests 2–7 both arrived in the same push, so only the
     commit times record the order;
   - the repository's only force push was on 9 October 2026, before the
-    first registration, so no registration has been rewritten since;
-  - no registered test logic changed between registration and results.
+    first pre-specification commit, so none has been rewritten since;
+  - no pre-specified test logic changed between that commit and the
+    results.
     The code changes in that window (two error analyses appended after
     the run and marked as such, a unit test, a figure script, one
     constant moved in test 14's selection script, and, for test 17, the
@@ -791,12 +858,12 @@ development script (`afib_fa_dev.py`) and the registered scripts of tests
     the results: the scripts now read the committed recording lists and
     write re-runs to `rerun/`, and test 18 calls `predict` as tested
     (`checks=False`) and reports the model's actual output beside the
-    registered rates.
-  - For tests 14–16 the registration commit also holds the list of test
+    pre-specified rates.
+  - For tests 14–16 the pre-specification commit also holds the list of test
     recordings, chosen by seeded code from the public machine reports, and
     re-running the selection (`python afib_mimic_select.py`, `... test15`,
     `python afib_slowaf_test.py select`) reproduces each list exactly.
-    Test 13's INCART list is in its registration commit too, but the code
+    Test 13's INCART list is in its pre-specification commit too, but the code
     that made it is not in the repository.
 
   What it can't show is when the data were downloaded or opened: the
@@ -812,9 +879,12 @@ development script (`afib_fa_dev.py`) and the registered scripts of tests
   so the evidence survives even if GitHub's record changes. `git clone repo.bundle`
   rebuilds the history, and every commit hash above can be checked
   against it.
-- **Registration:** the study was not formally registered (for example
-  on OSF or a trial registry); the commits above are the only protocol
-  record.
+- **Formal registration:** none. The study was not preregistered on
+  OSF, a trial registry or similar. The pre-specification commits above,
+  checked against GitHub's push log, are the only protocol record. (The
+  file names `check_registrations.py` and `registration_evidence/`
+  predate this wording and are kept so that archived copies still
+  match.)
 - **Patient and public involvement:** none. No patients or members of the
   public were involved in the design, conduct or reporting of this work.
 - **Ethics:** this study used only de-identified, publicly available ECG
@@ -825,6 +895,17 @@ development script (`afib_fa_dev.py`) and the registered scripts of tests
 
 ## 7. Limitations
 
+- Test 9's and test 11's SPH comparison group was PACs and ECGs read as
+  entirely normal, with no other abnormal ECGs, so the 0.1% false-alarm
+  rate on normal ECGs and every model's SPH AUC are optimistic (spectrum
+  bias). For the same reason test 11's pre-specified primary (overall
+  AUC within 0.01 of each network) was easy to meet; test 18's AF-vs-PAC
+  comparison is the informative one.
+- The released model (the fix of test 12 plus "needs review") has had
+  fresh tests on PAC recordings only at one US hospital with machine
+  labels (MIMIC-IV-ECG, tests 14–16 and 18) and on 447 INCART Holter
+  crops from 14 patients (test 13). The SPH, Ningbo and doctor results
+  are for the earlier version.
 - Atrial premature beats are the model's weak point: about 1 in 10 PAC
   recordings at SPH and 1 in 4 at Ningbo is called AF, and both neural
   networks do clearly better (test 11).
@@ -849,7 +930,7 @@ development script (`afib_fa_dev.py`) and the registered scripts of tests
   minute, 7% above 100). But MIMIC's AF labels are the ECG machine's,
   not a doctor's
   ([supplement](SUPPLEMENT.md#why-the-model-misses-af-at-the-us-hospital-mimic-iv-ecg)).
-  In a registered label check, when another ECG within 24 hours also
+  In a pre-specified label check, when another ECG within 24 hours also
   showed AF, the model caught **94.3%** of AF (545 recordings; 92.5% under
   80 a minute), against 75.8% when only sinus rhythm was recorded nearby
   ([supplement](SUPPLEMENT.md#better-labels-is-the-machines-af-confirmed-by-the-patients-other-ecgs)).
@@ -947,13 +1028,13 @@ Test 11's neural networks need a separate TensorFlow environment
 tested with Python 3.12 on an Apple M3):
 
 ```bash
-python afib_cnn.py            # retrains the same-data CNN into rerun/models/ (models/cnn_model.keras is the registered one)
+python afib_cnn.py            # retrains the same-data CNN into rerun/models/ (models/cnn_model.keras is the tested one)
 python afib_compare_dnn.py    # both networks' probabilities on every comparison set
 ```
 
 Results are written to [`results/`](results/) (the `*_recordings.csv`
 files list every recording scored) and plots to [`figures/`](figures/).
-These, the registered network in `models/` and the golden test data are
+These, the tested network in `models/` and the golden test data are
 committed, so re-running a script never overwrites them: a file that
 already exists is written to `rerun/` under the same path instead (e.g.
 `rerun/results/afib_cpsc_test.csv`), ready to compare with the committed
@@ -1008,7 +1089,7 @@ The tests in [`tests/`](tests/) run offline in a few seconds:
   1998), and the patient-level bootstrap (same seed, same interval;
   whole patients resampled). Every interval in the paper comes from
   these two, now in [`stats.py`](stats.py) for new code; the copies in
-  the registered test scripts are left as they were, and a test checks
+  the pre-specified test scripts are left as they were, and a test checks
   they're still identical.
 
 GitHub Actions runs them on every push: on Python 3.11 and 3.12 with the

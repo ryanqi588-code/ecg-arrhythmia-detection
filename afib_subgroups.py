@@ -69,7 +69,7 @@ if __name__ == "__main__":
                 "AF caught (test 9)": rate(t9.called[a]),
                 "PAC called AF": rate(t9.called[pac]),
                 "normal called AF": rate(t9.called[n]),
-                "AUC (test 9)": f"{auc(t9.prob_new.values[sel9], af[sel9]):.3f}" if af[sel9].any() else "–",
+                "AUC (test 9)": f"{auc(t9.prob_new.values[sel9], af[sel9]):.4f}" if af[sel9].any() else "–",
                 "flutter caught as AF or flutter (test 10)": rate(t10.af_or_flutter[fl]),
                 "sinus tach flagged (test 10)": rate(t10.af_or_flutter[st]),
             })

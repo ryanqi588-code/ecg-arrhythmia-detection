@@ -2,12 +2,12 @@
 
 Which script produces each result, for reviewers. The paper numbers its
 tests 1–5; the scripts keep the project's own numbers (9, 11, 12, 17, 18),
-because the registration commits and [`check_registrations.py`](check_registrations.py)
+because the pre-specification commits and [`check_registrations.py`](check_registrations.py)
 refer to them. Nothing has been moved or renamed, for the same reason.
 Results go to [`results/`](results/), figures to [`figures/`](figures/). Those are the committed
 outputs, so a re-run writes to `rerun/` instead (e.g. `rerun/results/afib_cpsc_test.csv`, to compare
 with the committed file); pass `--force` to overwrite the committed one. The same goes for
-`models/cnn_model.keras` (the registered network), `tests/golden/` and `registration_evidence/`.
+`models/cnn_model.keras` (the pre-specified network), `tests/golden/` and `registration_evidence/`.
 Setup and data: README, *Running it*.
 
 ## The paper
@@ -19,7 +19,7 @@ Setup and data: README, *Running it*.
 | Test 2 figure | [`afib_comparison_figure.py`](afib_comparison_figure.py) | `figures/afib_comparison.png` |
 | Test 3 (12): unmeasurable P waves | [`afib_unmeasured_test.py`](afib_unmeasured_test.py) | `results/afib_unmeasured_test.csv`, `results/afib_unmeasured_test_recordings.csv` |
 | Test 4 (17): "needs review" | [`afib_abstain_test.py`](afib_abstain_test.py) | `results/afib_abstain_test.csv`, `results/afib_abstain_test_recordings.csv`, `results/afib_abstain_preview.csv` |
-| Test 5 (18): AF vs PAC, registered | [`afib_afpac_test.py`](afib_afpac_test.py), with `afib_compare_dnn.py mimic18` (TensorFlow environment) | `results/afib_afpac_test.csv`, `results/afib_afpac_test_diffs.csv`, `results/afib_afpac_test_recordings.csv`, `results/compare_probs_mimic18.csv`, `results/mimic18_selected.txt` |
+| Test 5 (18): AF vs PAC, pre-specified | [`afib_afpac_test.py`](afib_afpac_test.py), with `afib_compare_dnn.py mimic18` (TensorFlow environment) | `results/afib_afpac_test.csv`, `results/afib_afpac_test_diffs.csv`, `results/afib_afpac_test_recordings.csv`, `results/compare_probs_mimic18.csv`, `results/mimic18_selected.txt` |
 | Figure: two ECGs with feature contributions | [`afib_example_figure.py`](afib_example_figure.py) | `figures/afib_examples.png`, `figures/Figure_1.pdf`, `figures/Figure_1.tiff`, `results/afib_example_scores.csv` |
 | After test 2: AF-vs-PAC ranking | [`afib_comparison_afpac.py`](afib_comparison_afpac.py) | `results/afib_comparison_afpac.csv` |
 | After test 2: PAC split by ventricular ectopy | [`afib_comparison_ectopy.py`](afib_comparison_ectopy.py) | `results/afib_comparison_ectopy.csv` |
@@ -43,8 +43,8 @@ Setup and data: README, *Running it*.
 | Same-data CNN | [`afib_cnn.py`](afib_cnn.py) | `models/cnn_model.keras`, `results/afib_cnn_dev.csv` |
 | Both networks' outputs | [`afib_compare_dnn.py`](afib_compare_dnn.py) | `results/compare_probs_*.csv` |
 | MIMIC-IV-ECG selection (tests 14–16, 18) | [`afib_mimic_select.py`](afib_mimic_select.py), [`afib_slowaf_dev.py`](afib_slowaf_dev.py) (`select_dev`) | `results/mimic*_selected.txt` |
-| Registration check | [`check_registrations.py`](check_registrations.py) | `results/registration_check.csv` |
-| Registration evidence for archiving | [`export_registration_evidence.py`](export_registration_evidence.py) | `registration_evidence/` |
+| Pre-specification commit check | [`check_registrations.py`](check_registrations.py) | `results/registration_check.csv` |
+| Pre-specification evidence for archiving | [`export_registration_evidence.py`](export_registration_evidence.py) | `registration_evidence/` |
 | Data checksums | [`data_manifest.py`](data_manifest.py) | `results/data_sha256sums.txt.gz`, `results/data_manifest_summary.csv`, `results/data_manifest_problems.csv` |
 | Old vs new "unmeasurable" rule | [`check_unmeasured_definition.py`](check_unmeasured_definition.py) | `results/unmeasured_definition_check.csv` |
 | P-wave window shape as inputs, development (after test 18; not adopted) | [`afib_pwave_shape_dev.py`](afib_pwave_shape_dev.py) | `results/afib_pwave_shape_dev.csv`, `results/afib_pwave_shape_dev_diffs.csv`, `results/afib_pwave_shape_weights.csv`, `figures/afib_pwave_shape_weights.png`; with `widegrid`, `results/afib_pwave_shape_dev_widegrid.csv` and `results/afib_pwave_shape_dev_widegrid_diffs.csv` (its figure and weights are written only if they differ from the main run's; they don't) |
@@ -69,7 +69,7 @@ Setup and data: README, *Running it*.
 
 Early-stage scripts: project tests 1–8 (not the paper's tests 1–5), the beat detector, and development that led
 nowhere. Nothing in the paper or the current model depends on them. They
-are kept unchanged, not moved, because the registration commits refer to
+are kept unchanged, not moved, because the pre-specification commits refer to
 them by name. Their committed outputs are the results as reported. They
 aren't maintained, and several run their whole test on import, so don't
 import them. Each row gives the supplement section that reports it.

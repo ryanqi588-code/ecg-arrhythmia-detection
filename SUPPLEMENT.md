@@ -45,30 +45,30 @@ override threshold (test 15) was chosen after seeing test 14's data.
 | 8 | Chapman-Shaoxing | more training data, strictest cutoff | 98.9% | PAC 24.0% | target met, but only by moving the cutoff |
 | 9 | Shandong (SPH) | 12-lead P waves, f-wave ratio, multi-lead beats | **98.4%** | **PAC 9.5%**, normal 0.1% | better at both ends |
 | 10 | Shandong (SPH) flutter, sinus tachycardia | flutter model alongside the AF model | flutter **83.8%** (AF model alone 54.5%) | sinus tachycardia 3.7% | as developed; SVT untested |
-| 11 | SPH, Ningbo, CODE-15%, CODE test | the final AF model against a published deep network, a same-data CNN, and doctors | 98.4% (SPH), 92.0% (CODE-15%) | PAC 9.5% (SPH), 24.5% (Ningbo) | worse at AF vs PAC than both networks (AUC 0.988 vs 0.996, after the test); registered primary met (overall AUC within 0.01) |
+| 11 | SPH, Ningbo, CODE-15%, CODE test | the final AF model against a published deep network, a same-data CNN, and doctors | 98.4% (SPH), 92.0% (CODE-15%) | PAC 9.5% (SPH), 24.5% (Ningbo) | worse at AF vs PAC than both networks (AUC 0.9876 vs 0.9955–0.9960, after the test); pre-specified primary met (overall AUC within 0.01), but easy to meet with mostly normal comparisons |
 | 12 | CODE-15% part 1 (Brazil) | unmeasurable P waves marked as unmeasured, not absent | 91.7%, unchanged | non-AF 3.8% → **3.3%** | adopted |
 | 13 | INCART PAC crops, CODE-15% part 2 | hybrid: interpretable model screens, CNN confirms | 93.6% (alone 93.2%) | INCART PAC 9.2% → **2.7%**; non-AF 3.8% → 2.7% | offered as an alternative |
 | 14 | MIMIC-IV-ECG (USA), 1976 PAC and 976 AF patients | test 13's hybrid, unchanged, on many more patients | 84.6% (alone 85.3%) | PAC 14.3% → **8.8%** | PAC gain confirmed; sensitivity bar narrowly missed, so not confirmed |
 | 15 | MIMIC-IV-ECG, 1977 PAC and 982 new AF patients | hybrid plus override: interpretable probability ≥ 0.9 calls AF without the CNN | **85.4%** (alone 83.5%) | PAC 15.1% → **10.3%** | passed; offered as the alternative |
 | 16 | MIMIC-IV-ECG, 989 AF, 1971 PAC and 1986 sinus new patients | per-beat P-wave presence and a gated P-wave match, trained with MIMIC development data | **84.6%** (adopted 82.5%); under 80/min 76.1% (73.2%) | PAC 12.6% → 14.3%, sinus 0.8% unchanged | failed the PAC limit; adopted model stays |
 | 17 | CODE-15% part 3 (Brazil), 397 AF, 18,486 non-AF | "needs review" instead of a call when P waves can't be measured | 353 of 397 AF still called AF; 16 sent to review | non-AF called AF 671 → 456, but 280 non-AF sent to review (215 former false alarms, 65 former correct calls): non-AF needing a look 671 → 736 | passed (limit 1 nearly guaranteed by design); adopted as an honest "can't tell", not a cut in workload |
-| 18 | MIMIC-IV-ECG, 979 AF and 1971 PAC new patients | test 11's AF-vs-PAC finding as a registered prediction: interpretable model vs the CNN and Ribeiro's network, all unchanged | 83.0% called AF, 3.2% needs review (CNN 86.9%, Ribeiro 84.6%); 86.1% by probability alone, as registered | PAC 13.7% called AF, 1.0% needs review (CNN 8.9%, Ribeiro 11.5%); 14.7% by probability alone; AF-vs-PAC AUC 0.907 vs 0.934 and 0.935 | confirmed against both (main README, test 11 section); gap 1.4 times the ranking errors, smaller than SPH's |
+| 18 | MIMIC-IV-ECG, 979 AF and 1971 PAC new patients | test 11's AF-vs-PAC finding as a pre-specified prediction: interpretable model vs the CNN and Ribeiro's network, all unchanged | 83.0% called AF, 3.2% needs review (CNN 86.9%, Ribeiro 84.6%); 86.1% by probability alone, as pre-specified | PAC 13.7% called AF, 1.0% needs review (CNN 8.9%, Ribeiro 11.5%); 14.7% by probability alone; AF-vs-PAC AUC 0.9070 vs 0.9340 and 0.9348 | confirmed against both (main README, test 11 section); gap 1.4 times the ranking errors, smaller than SPH's |
 
-After test 16, a registered label check re-scored tests 14–16's AF
+After test 16, a pre-specified label check re-scored tests 14–16's AF
 recordings against the patient's other ECGs. It is not a new test. On
 the 545 AF recordings that another AF ECG within 24 hours confirms, the
 model catches **94.3%**, against 75.8% where only sinus rhythm was
 recorded nearby
 ([details](#better-labels-is-the-machines-af-confirmed-by-the-patients-other-ecgs)).
 
-### Checking the registrations
+### Checking the pre-specification commits
 
 Output of [`check_registrations.py`](check_registrations.py) (also in
 [`results/registration_check.csv`](results/registration_check.csv)).
 Push times are GitHub's server record (UTC), not git's commit times,
 which the author's computer sets.
 
-| Test | Registration | Pushed (GitHub, UTC) | Results | Pushed (GitHub, UTC) | Separate, earlier push |
+| Test | Pre-specification commit | Pushed (GitHub, UTC) | Results | Pushed (GitHub, UTC) | Separate, earlier push |
 |---|---|---|---|---|---|
 | 2 | `efc7dfa` | 2026-10-11 06:26:50 | `57c7e27` | same push | no |
 | 3 | `d52e2f5` | 2026-10-11 06:59:35 | `2df82b5` | same push | no |
@@ -90,9 +90,9 @@ which the author's computer sets.
 | 18 | `9d6edc8` | 2026-11-19 21:32:24 | `36e30aa` | 21:50:07 | yes |
 
 The repository's only force push was at 2026-10-09 01:21:01 UTC, before
-the first registration. Code changed between a registration and its
-results in six cases, none of them the registered test logic (see each
-with `git diff <registration> <results> -- '*.py'`):
+the first pre-specification commit. Code changed between a pre-specification commit and its
+results in six cases, none of them the pre-specified test logic (see each
+with `git diff <pre-specification> <results> -- '*.py'`):
 
 | Test | Changed | What |
 |---|---|---|
@@ -103,9 +103,9 @@ with `git diff <registration> <results> -- '*.py'`):
 | 17 | `predict.py` (+10, −5); `tests/test_predict.py` (+1, −0) | the "needs review" output, added because the test passed (as its plan says); `afib_abstain_test.py` unchanged |
 | 18 | `afib_afpac_test.py` (+21, −2) | the download helper only: certificates (certifi) and retries after PhysioNet 502 errors; selection and analysis unchanged |
 
-**Edits after the results.** The registered scripts were edited again
+**Edits after the results.** The pre-specified test scripts were edited again
 after their results, also without changing the test logic, so comparing a
-registration commit with the current version shows these too (see each
+pre-specification commit with the current version shows these too (see each
 with `git log <results>..HEAD -- <script>`):
 
 | Commit | Date | Scripts (test: lines) | What |
@@ -113,14 +113,14 @@ with `git log <results>..HEAD -- <script>`):
 | `041a560` | 2026-11-14 | `afib_mimic_test.py` (14: +2, −2) | `mimic_features` takes the list's name, defaulting to test 14's, so test 15 can reuse it |
 | `163cc29` | 2026-11-19 | `afib_afpac_test.py` (18: +3, −2) | the differences file's `verdict` column filled on the primary rows only, not the secondary confirmed-AF rows |
 | `3fe8f63` | 2026-11-22 | `afib_cpscx_test.py` (5), `afib_georgia_test.py` (6), `afib_ptbxl_test.py` (7), `afib_chapman_test.py` (8), `afib_comparison_test.py` (11) (+1, −1 each); `afib_hybrid_test.py` (13: +2, −2) | the recording lists read from the committed `results/<source>_selected.txt` (byte-identical copies) instead of the uncommitted `data/<source>/SELECTED` |
-| `854d58b` | 2026-11-22 | `afib_afpac_test.py` (18: +13, −3) | `predict(..., checks=False)`, so the input checks added to `predict.py` afterwards don't apply; new "output:" columns counting the model's actual output, next to the registered ones (unchanged) |
-| `a32adbe` | 2026-11-22 | all 18 registered scripts (+3, −2 to +6, −5 each) | each output written through `outputs.write_path`, so a re-run goes to `rerun/` instead of over the committed results |
+| `854d58b` | 2026-11-22 | `afib_afpac_test.py` (18: +13, −3) | `predict(..., checks=False)`, so the input checks added to `predict.py` afterwards don't apply; new "output:" columns counting the model's actual output, next to the pre-specified ones (unchanged) |
+| `a32adbe` | 2026-11-22 | all 18 pre-specified test scripts (+3, −2 to +6, −5 each) | each output written through `outputs.write_path`, so a re-run goes to `rerun/` instead of over the committed results |
 
 Modules the scripts import changed in the same commits: `af.py`,
 `afib_compare_dnn.py`, `afib_clinical_dev.py` and the other development
 scripts read the committed lists, and `predict.py` gained padding
 stripping and input checks (`0ab01fb`; a millivolt scale check in
-`c9316fb`), which only `predict(..., checks=True)` applies; of the registered
+`c9316fb`), which only `predict(..., checks=True)` applies; of the pre-specified
 scripts only test 18 calls `predict`, with `checks=False`. Re-run after
 these edits, test 5 reproduces its summary file exactly, and test 18 its
 differences file, every count and every call (its per-recording
@@ -384,7 +384,7 @@ The [MIT-BIH Supraventricular Arrhythmia Database](https://physionet.org/content
   ventricular ectopics, against 97.6% on the MIT-BIH data it was tuned on.
 
 **A caveat I should have caught beforehand:** SVDB has **no rhythm labels**
-(one `(N` annotation in all 78 records), and the registered rule counted
+(one `(N` annotation in all 78 records), and the pre-specified rule counted
 unlabelled windows as non-AF. If any patient was in AF (record 804,
 flagged in all 30 windows with no ectopic beats, is a candidate), true
 specificity is higher than shown. The comparison between models is
@@ -580,7 +580,7 @@ rhythm as the only diagnosis (1752).
 |---|---|---|---|---|
 | Current (AFDB model, clinical cutoff) | **75.2%** (72–79%) | 35.0% | 3.6% | 0.844 |
 | Current + P-wave override | 71.0% (67–75%) | 12.9% | 1.1% | – |
-| Clinical model (registered primary) | 68.5% (65–72%) | **7.3%** | **0.9%** | **0.881** |
+| Clinical model (pre-specified primary) | 68.5% (65–72%) | **7.3%** | **0.9%** | **0.881** |
 | Clinical model + P-wave override | 67.7% (64–71%) | 6.3% | 0.8% | – |
 
 ![Georgia ROC](figures/afib_georgia_test_roc.png)
@@ -617,7 +617,7 @@ AF or flutter (all 391); sinus = SR with no AF, flutter, ectopy or pacing
 |---|---|---|---|---|
 | Current (AFDB model, clinical cutoff) | **92.4%** (91–94%) | 46.8% | 6.6% | 0.942 |
 | Current + P-wave override | 87.2% (85–89%) | 14.9% | 0.9% | – |
-| Clinical model (registered primary) | 87.4% (85–89%) | **10.3%** | **1.0%** | **0.976** |
+| Clinical model (pre-specified primary) | 87.4% (85–89%) | **10.3%** | **1.0%** | **0.976** |
 | Clinical model + P-wave override | 86.2% (84–88%) | 8.7% | 0.8% | – |
 
 ![PTB-XL ROC](figures/afib_ptbxl_test_roc.png)
@@ -661,7 +661,7 @@ sinus rhythm with no AF, flutter, ectopy or pacing (1777).
 
 | Chapman-Shaoxing (3813 scored: 1778 AF, 258 PAC, 1777 sinus) | Catches AF (95% CI) | False alarms, PAC | False alarms, sinus | ROC AUC |
 |---|---|---|---|---|
-| **Retrained, strictest-source cutoff (registered primary)** | **98.9%** (98.3–99.3%) | 24.0% | 1.5% | 0.990 |
+| **Retrained, strictest-source cutoff (pre-specified primary)** | **98.9%** (98.3–99.3%) | 24.0% | 1.5% | 0.990 |
 | Retrained, shared cutoff | 98.3% (97.5–98.8%) | 19.4% | 1.3% | – |
 | Previous clinical model | 94.1% (92.9–95.1%) | **9.7%** | **0.8%** | **0.991** |
 
@@ -719,7 +719,7 @@ gate or threshold changed PAC false alarms beyond noise (10.7–12.5%,
 against 11.6%). The reason: in 73% of the PAC recordings still called AF,
 about 45% of beats are early, so removing them leaves fewer than 6
 intervals in 10 s, too few to measure. Vetoing AF in that situation did
-no better than simply raising the cutoff. No test was registered, and the
+no better than simply raising the cutoff. No test was pre-specified, and the
 final model is unchanged.
 
 ## S6. Calibration
@@ -837,7 +837,7 @@ sources used by then (CPSC crops, PTB-XL, Chapman, SPH, Ningbo, CODE-15%
 part 0, CODE test set) by 5-fold cross-validation grouped by patient
 ([`afib_fa_dev.py`](afib_fa_dev.py) and the scripts named below).
 
-### Hand-made features (no test registered)
+### Hand-made features (no test pre-specified)
 
 - **PAC false alarms didn't move** with any change (the table is in the
   main paper's test 12 section): not with more varied
@@ -900,7 +900,7 @@ features, but a recording the CNN rejects has no transparent reason, and
 the hybrid inherits the CNN's opacity and its dependence on one trained
 network ([`models/cnn_model.keras`](models/)).
 
-**Test 13** ([`afib_hybrid_test.py`](afib_hybrid_test.py)), registered
+**Test 13** ([`afib_hybrid_test.py`](afib_hybrid_test.py)), pre-specified
 before the data were opened, hybrid against the interpretable model alone:
 
 - **INCART** (St Petersburg 12-lead Holter database, 257 Hz, beat-by-beat
@@ -933,7 +933,7 @@ sensitivity dropped by no more than 2 points.
   false alarms but can't explain the calls it removes. The interpretable
   model stays the main model of this project.
 
-**Test 14** ([`afib_mimic_test.py`](afib_mimic_test.py)), registered
+**Test 14** ([`afib_mimic_test.py`](afib_mimic_test.py)), pre-specified
 (`9d82cbf`) before any signal was downloaded, repeats test 13 with nothing
 changed on far more people. MIMIC-IV-ECG (Beth Israel Deaconess Medical
 Center, Boston) is a new hospital, country and ECG machine for this
@@ -965,7 +965,7 @@ fibrillation. The same two conditions as test 13 applied.
   not a cardiologist's, so some "AF" may be other irregular rhythms and
   some "PACs" may be AF. That would lower both models' numbers equally,
   but it hasn't been checked.
-- After registration, one code-only fix: the TensorFlow environment has
+- After the pre-specification commit, one code-only fix: the TensorFlow environment has
   no scikit-learn, so `afib_mimic_select.py` defines the 12-lead order
   itself instead of importing it from `af.py` (checked identical).
 
@@ -982,7 +982,7 @@ I then chose **0.9** by looking at the trade-off on the development grid
 vs 85.3%, PAC 10.5% vs 14.3%). Since test 14's data informed this choice,
 it was tested on new patients.
 
-**Test 15** ([`afib_mimic15_test.py`](afib_mimic15_test.py)), registered
+**Test 15** ([`afib_mimic15_test.py`](afib_mimic15_test.py)), pre-specified
 (`041a560`) before the new recordings were downloaded: the same selection
 rules on MIMIC-IV-ECG, 2000 PAC and 1000 AF patients, none of them in
 test 14 (seed 1). The same two conditions, against the interpretable model
@@ -1086,7 +1086,7 @@ The chosen model (bold) separated AF from PACs best. Previews on used
 data showed a cost on PACs at some hospitals: SPH 8.9% → 8.2%, but Ningbo
 25.2% → 27.2% and Chapman (CV) 18.2% → 21.7%. So the test checked it.
 
-**The test** ([`afib_slowaf_test.py`](afib_slowaf_test.py)), registered
+**The test** ([`afib_slowaf_test.py`](afib_slowaf_test.py)), pre-specified
 (`ba3839e`) before the recordings were downloaded: new MIMIC patients
 (none in tests 14–15 or the development set), 1000 AF, 2000 PAC and 2000
 sinus rhythm, one recording each. The new model was to be recommended
@@ -1133,7 +1133,7 @@ ECGs within 24 hours:
 - **sinus nearby:** none states AF, but one states sinus rhythm;
 - **no comparison:** neither, which mostly means no other ECG that day.
 
-It then re-scores the calls the tests already saved. It was registered
+It then re-scores the calls the tests already saved. It was pre-specified
 (`e14302f`) before any neighbouring ECG was looked at (the code was
 smoke-tested on development recordings only) and run once. It is a
 re-analysis of tests 14–16, not a new fresh-data test.
@@ -1207,7 +1207,7 @@ cross-validation grouped by patient with the usual cutoff rule, against
 the adopted model on the same folds.
 
 **The rule, set before the run (not committed separately):** it would go
-on to a registered test only if PAC false alarms fell with the 95%
+on to a pre-specified test only if PAC false alarms fell with the 95%
 interval (paired bootstrap over patients) wholly below 0, AF caught fell
 by no more than 1 point, and the AF-vs-PAC AUC didn't fall.
 
@@ -1218,7 +1218,7 @@ by no more than 1 point, and the AF-vs-PAC AUC didn't fall.
 | Other non-AF called AF (6035) | 1.7% | 1.5% | −0.2 points (−0.4 to −0.05) |
 | AF-vs-PAC AUC | 0.980 | 0.982 | +0.002 (+0.001 to +0.004) |
 
-- **Not adopted, and no test registered.** PAC false alarms, the one
+- **Not adopted, and no test pre-specified.** PAC false alarms, the one
   measure it was meant to cut, didn't fall clearly: the interval includes
   0, so it fails the rule. The small gains elsewhere come from
   development data that earlier PAC attempts (above) had already used,

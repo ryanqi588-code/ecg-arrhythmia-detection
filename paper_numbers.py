@@ -95,13 +95,13 @@ def numbers():
     add("Results table, test 9", "PAC false alarms", f"**{pct(s.false_alarm_rate_PAC)}** on atrial premature beats",
         "afib_sph_test.csv")
     add("Results table, test 9", "normal false alarms", f"**{pct(s.false_alarm_rate_N)}** on normal ECGs", "afib_sph_test.csv")
-    add("Results table, test 9", "AUC", f"normal ECGs; AUC {s.auc:.3f}", "afib_sph_test.csv")
+    add("Results table, test 9", "AUC", f"normal ECGs; AUC {s.auc:.4f}", "afib_sph_test.csv")
 
     # ------------------------------------------------------------ test 11
     a = pd.read_csv(R + "afib_comparison_afpac.csv").set_index("model")
     ours, rib, cnn = (a.loc[k, "AF vs PAC AUC"] for k in ["this model", "Ribeiro's network", "same-data CNN"])
-    assert round(rib, 3) == round(cnn, 3)
-    add("Results table, test 11", "AF-vs-PAC AUC (after the test)", f"AF-vs-PAC AUC {ours:.3f} against {rib:.3f} for both",
+    add("Results table, test 11", "AF-vs-PAC AUC (after the test)",
+        f"AF-vs-PAC AUC {ours:.4f} against {rib:.4f} for a published deep network and {cnn:.4f} for a CNN",
         "afib_comparison_afpac.csv")
     wrong = a["pairs ranked wrong"]
     add("Results table, test 11", "pairs ranked wrong",
@@ -119,14 +119,16 @@ def numbers():
     add("Discussion", "networks' PAC false alarms as a share",
         f"networks make {round(min(share) * 10) * 10}–{round(max(share) * 10) * 10}% as many PAC", "afib_comparison_test.csv")
     au = {mo: c.loc[("sph", mo), "auc"] for mo in ["ours", "ribeiro", "cnn"]}
-    add("Results table, test 11", "overall AUC (registered primary)",
-        f"({au['ours']:.3f} vs {au['ribeiro']:.3f} and {au['cnn']:.3f})", "afib_comparison_test.csv")
+    add("Results table, test 11", "overall AUC (pre-specified primary)",
+        f"({au['ours']:.4f} vs {au['ribeiro']:.4f} and {au['cnn']:.4f})", "afib_comparison_test.csv")
     d = pd.read_csv(R + "afib_comparison_doctors.csv")
     d = d[d.on == "scored by ours"].set_index("reader")
     k, n = counts(d.loc["model: ours", "sensitivity"])
     add("Results table, doctors", "AF caught", f"best readers ({k} of {n})", "afib_comparison_doctors.csv")
-    humans = [frac(d.loc[r, "specificity"]) for r in ["cardiologist1", "cardiologist2", "cardiology_residents",
-                                                        "emergency_residents", "medical_students"]]
+    # The two cardiologists made the gold standard (a third settled their disagreements), so they
+    # aren't independent readers and are left out of the comparison.
+    humans = [frac(d.loc[r, "specificity"]) for r in ["cardiology_residents", "emergency_residents",
+                                                        "medical_students"]]
     add("Results table, doctors", "specificity",
         f"specificity ({pct(frac(d.loc['model: ours', 'specificity']))} vs {pct(min(humans))[:-1]}–{p0(max(humans))})",
         "afib_comparison_doctors.csv")
@@ -152,7 +154,7 @@ def numbers():
     assert u.loc["final", "AF caught"] == u.loc["fixed", "AF caught"]
     add("Results table, test 12", "sensitivity", f"sensitivity unchanged ({pct(frac(u.loc['fixed', 'AF caught']))})",
         "afib_unmeasured_test.csv")
-    add("Results table, test 12", "AUC", f"AUC {u.loc['final', 'auc']:.3f} → {u.loc['fixed', 'auc']:.3f}",
+    add("Results table, test 12", "AUC", f"AUC {u.loc['final', 'auc']:.4f} → {u.loc['fixed', 'auc']:.4f}",
         "afib_unmeasured_test.csv")
 
     # ------------------------------------------------------------ test 17
@@ -174,11 +176,12 @@ def numbers():
     add("Results table, test 18", "patients", f"{naf + npac} new US patients", "afib_afpac_test.csv")
     add("Results table, test 18", "AF and PAC", f"({naf} AF, {npac} PAC", "afib_afpac_test.csv")
     auc18 = f["AF vs PAC AUC"]
-    add("Results table, test 18", "AUCs", f"AUC {auc18['interpretable']:.3f} against {auc18['CNN']:.3f} (CNN) and "
-        f"{auc18['Ribeiro']:.3f} (Ribeiro)", "afib_afpac_test.csv")
+    add("Results table, test 18", "AUCs", f"AUC {auc18['interpretable']:.4f} against {auc18['CNN']:.4f} (CNN) and "
+        f"{auc18['Ribeiro']:.4f} (Ribeiro)", "afib_afpac_test.csv")
     dc, dr = df.loc["interpretable - CNN"], df.loc["interpretable - Ribeiro"]
     add("Results table, test 18", "AUC differences (primary)",
-        f"{neg(dc['diff'])} (95% CI {neg(dc.lo)} to {neg(dc.hi)}) and {neg(dr['diff'])} ({neg(dr.lo)} to {neg(dr.hi)})",
+        f"{neg(dc['diff'], 4)} (95% CI {neg(dc.lo, 4)} to {neg(dc.hi, 4)}) and {neg(dr['diff'], 4)} "
+        f"({neg(dr.lo, 4)} to {neg(dr.hi, 4)})",
         "afib_afpac_test_diffs.csv")
     r18 = f["error ratio, interpretable / network"].dropna()
     assert len({round(x, 1) for x in r18}) == 1
@@ -186,7 +189,7 @@ def numbers():
         "afib_afpac_test.csv")
     add("Conclusion", "ranking-error ratio", f"({r18.iloc[0]:.1f} times the ranking errors)", "afib_afpac_test.csv")
     add("Discussion", "ranking-error ratio range", f"{r18.iloc[0]:.1f}–3 times as often", "afib_afpac_test.csv, afib_comparison_afpac.csv")
-    # The model's actual output: "needs review" is no call (the registered rates counted it by probability).
+    # The model's actual output: "needs review" is no call (the pre-specified rates counted it by probability).
     fa18 = [pct(frac(f.loc[mo, "output: PAC called AF"])) for mo in ["interpretable", "CNN", "Ribeiro"]]
     rv18 = pct(frac(f.loc["interpretable", "output: PAC needs review"]))
     add("Results table, test 18", "PAC called AF (model output)",
@@ -200,7 +203,7 @@ def numbers():
     add("Test 18", "needs review row", "| Needs review, no call (AF / PAC) | {} / {} |".format(
         pct(frac(f.loc["interpretable", "output: AF needs review"])), rv18), "afib_afpac_test.csv")
     reg = [f"{pct(frac(f.loc[mo, 'PAC called AF']))} / {pct(frac(f.loc[mo, 'AF caught']))}" for mo in ["interpretable", "CNN", "Ribeiro"]]
-    add("Test 18", "registered row", "| As registered, probability ≥ cutoff (PAC called AF / AF caught) | {} | {} | {} |".format(*reg),
+    add("Test 18", "pre-specified row", "| As pre-specified, probability ≥ cutoff (PAC called AF / AF caught) | {} | {} | {} |".format(*reg),
         "afib_afpac_test.csv")
     nconf = int(re.search(r"confirmed AF \((\d+)\)", " ".join(df.index)).group(1))
     add("Test 18", "confirmed AF", f"the {nconf} AF recordings confirmed", "afib_afpac_test_diffs.csv")
