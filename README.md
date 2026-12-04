@@ -114,7 +114,12 @@ are in the [supplement](SUPPLEMENT.md), with the
   [supplement](SUPPLEMENT.md#how-the-holter-model-got-here)).
 - **Confidence intervals** are 95% Wilson intervals for rates (Wilson
   1927; Newcombe 1998) and paired bootstrap intervals, resampling
-  patients, for differences between models.
+  patients, for differences between models. The Wilson intervals treat
+  each recording as independent, although some patients contribute more
+  than one (5–6% of recordings in the SPH and CODE-15% tests; none in
+  the CODE test set or MIMIC-IV-ECG, which have one recording per
+  patient; unknown for Ningbo, which gives no patient IDs), so those
+  intervals are slightly too narrow.
 
 ### Development data
 
@@ -236,7 +241,8 @@ Test 11 compares the 12-lead model with:
   it was trained and not tuned; the trained network is in
   [`models/`](models/). Since the data and the cutoff rule are the
   same, it isolates the model more closely than a published network
-  can. But it is one untuned architecture, trained once with one random
+  can. (Its cutoff came from 5-fold out-of-fold probabilities, this
+  model's from 10 folds, with the same grouping.) But it is one untuned architecture, trained once with one random
   seed, so it shows what one reasonable black box gains on this data,
   not the most a black box could gain: a tuned network, or another
   seed, might do better or worse.
@@ -765,7 +771,7 @@ Probability of AF = 1 / (1 + e^−z), with z = intercept + Σ coefficient ×
 input (last column). **AF is called when the probability is at least
 0.4309**, the strictest of the per-source 95%-sensitivity cutoffs on
 CPSC, PTB-XL and Chapman (from 10-fold out-of-fold probabilities grouped
-by recording). When `p_unmeasured` is 1, `p_match_regular` and
+by recording for CPSC and Chapman, and by patient for PTB-XL). When `p_unmeasured` is 1, `p_match_regular` and
 `p_match_mean` are set to 1.0 and 0.9375 (the medians of measured
 development recordings) instead of 0. Missing `log_f_wave`, `f_ratio_II`
 or `f_ratio_V1` (fewer than 3 complete beats) are filled with the
@@ -991,7 +997,9 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
 - The probabilities are not calibrated risks: on SPH they're too cautious
   in the middle range (a predicted 15% is AF 62% of the time), and
   calibration varies by hospital.
-- Deployment Status: This pipeline is an open-source research prototype intended for retrospective algorithmic validation and educational analysis under the MIT License. It is not currently cleared for prospective clinical diagnostic use.
+- It is a research prototype, tested only on recordings collected in
+  the past, and it isn't cleared for clinical diagnosis. It hasn't been
+  tested prospectively.
 
 ## 8. Running it
 

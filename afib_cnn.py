@@ -5,8 +5,10 @@ features. To show what a black box gains, this network is trained on the
 same development recordings (10 s crops of CPSC 2018 and CPSC-extra,
 PTB-XL, Chapman-Shaoxing; all leads), with the same balanced class
 weights and the same cutoff rule: the strictest per-source 95%-sensitivity
-cutoff, set on 5-fold out-of-fold probabilities grouped by recording or
-patient (af.fit_with_source_cutoffs does the same for the logistic model).
+cutoff, set on 5-fold out-of-fold probabilities grouped by recording (CPSC,
+Chapman) or patient (PTB-XL). The logistic model's cutoff comes from the
+same rule and grouping but 10 folds (af.fit_with_source_cutoffs,
+afib_fa_dev.fit).
 
 Architecture and training were fixed before any training run and were not
 tuned: 12 leads, band-passed 0.5-40 Hz, resampled to 250 Hz (2500 samples),
