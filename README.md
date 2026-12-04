@@ -234,8 +234,12 @@ Test 11 compares the 12-lead model with:
   ([`afib_cnn.py`](afib_cnn.py)), with the same class weighting and
   cutoff rule. Its architecture and training settings were fixed before
   it was trained and not tuned; the trained network is in
-  [`models/`](models/). This is the fairest test of what a black box
-  gains, since only the model differs.
+  [`models/`](models/). Since the data and the cutoff rule are the
+  same, it isolates the model more closely than a published network
+  can. But it is one untuned architecture, trained once with one random
+  seed, so it shows what one reasonable black box gains on this data,
+  not the most a black box could gain: a tuned network, or another
+  seed, might do better or worse.
 - **Doctors**: on the CODE test set (827 Brazilian ECGs; gold standard
   from two cardiologists, a third deciding disagreements), the AF calls
   of two 4th-year cardiology residents, two 3rd-year emergency residents
@@ -556,10 +560,12 @@ an abductive interpretation of each record (Teijeiro et al. 2017), which
 tied for first place. Rizwan et al. (2021) review the machine-learning
 methods. The case for an interpretable model when one performs about as
 well as a black box is made by Rudin (2019). This study adds 12-lead
-P-wave and fibrillatory-wave features to the rhythm features, and,
-mainly, measures the cost of interpretability directly: the same
-recordings, the same development data and the same cutoff rule for this
-model and two networks, pre-specified before the test data were opened.
+P-wave and fibrillatory-wave features to the rhythm features, and
+compares the model with two networks on the same recordings, with the
+same cutoff rule, pre-specified before the test data were opened: one
+published network trained on far more data, and one CNN trained on the
+same development data (a single untuned architecture and training
+run).
 
 **What interpretability costs, measured instead of assumed.** The cost
 is in telling AF from atrial premature beats: the transparent model
@@ -943,6 +949,11 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   PTB-XL was the hardest development source (94.9% sensitivity), so
   results may be worse at other sites.
 - The comparison with doctors rests on 13 AF cases.
+- The same-data CNN is one architecture, fixed in advance and not tuned,
+  trained once with one random seed. Its results don't show how much a
+  black box could gain at best, or how much training runs vary; a tuned
+  network, or results across several seeds, could widen or narrow the
+  gap.
 - Recordings whose P waves can't be measured (fewer than 3 usable
   regular beats) can't be called reliably: after the test 12 fix, 76% of
   such non-AF recordings were still called AF. Since test 17 they get
