@@ -112,8 +112,9 @@ are in the [supplement](SUPPLEMENT.md), with the
   out-of-fold development probabilities, with records weighted equally
   ([`af.fit_with_cutoff`](af.py); why is explained in the
   [supplement](SUPPLEMENT.md#how-the-holter-model-got-here)).
-- **Confidence intervals** are 95% Wilson intervals for rates and paired
-  bootstrap intervals, resampling patients, for differences between models.
+- **Confidence intervals** are 95% Wilson intervals for rates (Wilson
+  1927; Newcombe 1998) and paired bootstrap intervals, resampling
+  patients, for differences between models.
 
 ### Development data
 
@@ -532,6 +533,34 @@ already shown drops of 1.1–1.3 points.
 
 ## 5. Discussion
 
+**Prior feature-based and interpretable AF detection.** Most automatic
+AF detectors outside deep learning use the rhythm alone: Markov models
+of RR intervals (Moody and Mark 1983), the coefficient of variation and
+density histograms of RR and ΔRR intervals (Tateno and Glass 2001),
+Lorenz-plot analysis in implantable monitors (Sarkar et al. 2008),
+entropy of very short RR series (Lake and Moorman 2011), and
+low-complexity detectors over a few beats (Petrėnas et al. 2015). This
+model's RR features are of that family; RMSSD, turning-point ratio and
+Shannon entropy were combined by Dash et al. (2009). Rhythm alone can't
+tell AF from other irregular rhythms that keep their P waves, such as
+frequent atrial premature beats, which is why atrial activity has been
+added: a statistical model of P-wave absence (Ladavich and Ghoraani
+2015), and P-wave evidence that cut inappropriate AF detections in
+insertable monitors (Pürerfellner et al. 2014). Most of these were
+developed on Holter or implanted-device recordings. On short single-lead
+ECGs, the 2017 PhysioNet/CinC Challenge (Clifford et al. 2017) drew many
+feature-based entries alongside neural networks: for example, a cascade
+of binary classifiers over a pool of more than 150 features (Datta et
+al. 2017), and a classifier built on clinically meaningful features from
+an abductive interpretation of each record (Teijeiro et al. 2017), which
+tied for first place. Rizwan et al. (2021) review the machine-learning
+methods. The case for an interpretable model when one performs about as
+well as a black box is made by Rudin (2019). This study adds 12-lead
+P-wave and fibrillatory-wave features to the rhythm features, and,
+mainly, measures the cost of interpretability directly: the same
+recordings, the same development data and the same cutoff rule for this
+model and two networks, pre-specified before the test data were opened.
+
 **What interpretability costs, measured instead of assumed.** The cost
 is in telling AF from atrial premature beats: the transparent model
 ranks AF–PAC pairs wrong 1.4–3 times as often as either network,
@@ -559,7 +588,8 @@ most decisions. Both are in the
 
 ## 6. Reporting details (TRIPOD+AI)
 
-This section collects items of the TRIPOD+AI reporting guideline that the
+This section collects items of the TRIPOD+AI reporting guideline (Collins
+et al. 2024) that the
 sections above don't cover. Subgroup and demographic numbers come from
 [`afib_subgroups.py`](afib_subgroups.py), an analysis after the fact of
 the saved test outputs; nothing was refitted. The matching details for
@@ -1130,13 +1160,56 @@ Main paper:
   IEEE Trans Biomed Eng 32(3):230-236 (1985).
 - Dash S, Chon KH, Lu S, Raeder EA. *Automatic real time detection of
   atrial fibrillation.* Ann Biomed Eng 37(9):1701-1709 (2009).
+- Collins GS, Moons KGM, Dhiman P, et al. *TRIPOD+AI statement: updated
+  guidance for reporting clinical prediction models that use regression
+  or machine learning methods.* BMJ 385:e078378 (2024).
+  doi:10.1136/bmj-2023-078378
+- Wilson EB. *Probable inference, the law of succession, and statistical
+  inference.* J Am Stat Assoc 22(158):209-212 (1927).
+- Newcombe RG. *Two-sided confidence intervals for the single proportion:
+  comparison of seven methods.* Stat Med 17(8):857-872 (1998).
+- Moody GB, Mark RG. *A new method for detecting atrial fibrillation
+  using R-R intervals.* Computers in Cardiology 10:227-230 (1983).
+- Tateno K, Glass L. *Automatic detection of atrial fibrillation using
+  the coefficient of variation and density histograms of RR and ΔRR
+  intervals.* Med Biol Eng Comput 39(6):664-671 (2001).
+  doi:10.1007/BF02345439
+- Sarkar S, Ritscher D, Mehra R. *A detector for a chronic implantable
+  atrial tachyarrhythmia monitor.* IEEE Trans Biomed Eng
+  55(3):1219-1224 (2008).
+- Lake DE, Moorman JR. *Accurate estimation of entropy in very short
+  physiological time series: the problem of atrial fibrillation
+  detection in implanted ventricular devices.* Am J Physiol Heart Circ
+  Physiol 300(1):H319-H325 (2011). doi:10.1152/ajpheart.00561.2010
+- Petrėnas A, Marozas V, Sörnmo L. *Low-complexity detection of atrial
+  fibrillation in continuous long-term monitoring.* Comput Biol Med
+  65:184-191 (2015). doi:10.1016/j.compbiomed.2015.01.019
+- Ladavich S, Ghoraani B. *Rate-independent detection of atrial
+  fibrillation by statistical modeling of atrial activity.* Biomed
+  Signal Process Control 18:274-281 (2015). doi:10.1016/j.bspc.2015.01.007
+- Pürerfellner H, Pokushalov E, Sarkar S, et al. *P-wave evidence as a
+  method for improving algorithm to detect atrial fibrillation in
+  insertable cardiac monitors.* Heart Rhythm 11(9):1575-1583 (2014).
+- Clifford GD, Liu C, Moody B, et al. *AF classification from a short
+  single lead ECG recording: the PhysioNet/Computing in Cardiology
+  Challenge 2017.* Computing in Cardiology 44 (2017).
+- Datta S, Puri C, Mukherjee A, et al. *Identifying normal, AF and other
+  abnormal ECG rhythms using a cascaded binary classifier.* Computing in
+  Cardiology 44 (2017).
+- Teijeiro T, García CA, Castro D, Félix P. *Arrhythmia classification
+  from the abductive interpretation of short single-lead ECG records.*
+  Computing in Cardiology 44 (2017). doi:10.22489/CinC.2017.166-054
+- Rizwan A, Zoha A, Ben Mabrouk I, et al. *A review on the state of the
+  art in atrial fibrillation detection enabled by machine learning.*
+  IEEE Rev Biomed Eng 14:219-239 (2021).
+- Rudin C. *Stop explaining black box machine learning models for high
+  stakes decisions and use interpretable models instead.* Nat Mach
+  Intell 1(5):206-215 (2019). doi:10.1038/s42256-019-0048-x
 
 Supplement only:
 
 - Moody GB, Mark RG. *The impact of the MIT-BIH Arrhythmia Database.*
   IEEE Eng Med Biol 20(3):45-50 (2001).
-- Moody GB, Mark RG. *A new method for detecting atrial fibrillation
-  using R-R intervals.* Computers in Cardiology 10:227-230 (1983).
 - Petrutiu S, Sahakian AV, Swiryn S. *Abrupt changes in fibrillatory
   wave characteristics at the termination of paroxysmal atrial
   fibrillation in humans.* Europace 9(7):466-470 (2007). (Long-Term AF
@@ -1145,9 +1218,6 @@ Supplement only:
   classification of arrhythmias in noise-corrupted electrocardiograms
   using contextual information.* Computers in Cardiology 461-464 (1990).
   (Supraventricular Arrhythmia Database)
-- Clifford GD, Liu C, Moody B, et al. *AF classification from a short
-  single lead ECG recording: the PhysioNet/Computing in Cardiology
-  Challenge 2017.* Computing in Cardiology 44 (2017).
 - Tihonenko V, Khaustov A, Ivanov S, Rivin A, Yakushenko E. *St
   Petersburg INCART 12-lead Arrhythmia Database.* PhysioBank,
   PhysioToolkit, and PhysioNet (2008). doi:10.13026/C2V88N
