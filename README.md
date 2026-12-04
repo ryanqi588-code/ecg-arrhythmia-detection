@@ -5,7 +5,7 @@
 
 **Question.** Atrial fibrillation (AF) is the most common serious heart
 rhythm problem, and deep neural networks now detect it on ECGs about as
-well as cardiologists. But a network can't say *why* it called AF. How
+well as cardiologists (Hannun et al. 2019; Ribeiro et al. 2020). But a network can't say *why* it called AF. How
 close can a model whose every input has a clinical name get, and where
 does it fall short?
 
@@ -17,7 +17,12 @@ Chinese hospital ECGs (SPH, after test 11, about three times the ranking
 errors) and then pre-specified and confirmed on new US patients (test 18,
 1.4 times the ranking errors). Three limits apply:
 
-- **Test 18's labels are the ECG machine's, not a doctor's.** On the 159
+- **Test 18's labels are the ECG machine's, not a doctor's.** Computer
+  ECG interpretation is known to misread rhythm, and to over-call AF in
+  particular: in one hospital 35% of patients whose ECG the computer
+  read as AF had been misread (Bogun et al. 2004), and computer rhythm
+  statements on non-sinus rhythms were right only about half the time
+  in another (Shah and Rubin 2007). On the 159
   AF recordings that another AF ECG of the same patient confirms, the
   gap shrinks and its intervals include 0. The doctor-labelled SPH
   evidence is larger but was found after its test, not pre-specified.
@@ -143,6 +148,26 @@ are in the [supplement](SUPPLEMENT.md), with the
   patient; unknown for Ningbo, which gives no patient IDs), so those
   intervals are slightly too narrow.
 
+### How to read five tests out of eighteen
+
+The project ran eighteen fresh-data tests, and the model changed between
+them: several failed, and each failure's data became development data
+for the next version (tests 1–8, in the
+[supplement](SUPPLEMENT.md#s1-full-test-log)). So the model of tests 9
+onwards is the end of a development process that had already seen eight
+test sets, not a model fixed at the start. Each test still answers its
+own question on data no earlier version had used, with its pass mark set
+before the data were opened, so a pass can't have been tuned to that
+test. But the intervals are per test, with no correction for the number
+of tests, and with eighteen tests some passes and failures will come
+from chance alone; a single pass shouldn't be read as decisive. The
+main paper's five tests are the ones on the final 12-lead model's line
+(tests 9, 11, 12, 17 and 18); tests of earlier models and of add-ons,
+including one that failed (16), are in the supplement's full log, which
+lists every test with its result. The primary claim rests on two
+consistent results rather than one: the AF-vs-PAC gap seen after test 11
+on doctor-labelled data, and its pre-specified confirmation in test 18.
+
 ### Development data
 
 10,628 ten-second units (3416 AF, 1177 PAC) from three sources, all used
@@ -156,7 +181,9 @@ Chapman-Shaoxing (China).
 Beats are found on the combined slope of leads I, II and V1
 ([`ecg.detect_peaks_multilead`](ecg.py)), which avoids false
 irregularity when lead II is small or biphasic. The features
-([`af.clinical_features`](af.py)) are what a cardiologist looks for:
+([`af.clinical_features`](af.py)) follow the ECG definition of AF,
+irregular RR intervals with no discernible, regular P waves (Van Gelder
+et al. 2024), plus the fibrillatory activity between beats:
 
 | Feature | What it measures | Points towards AF when |
 |---|---|---|
@@ -1205,6 +1232,20 @@ Main paper:
   41(12):124003 (2020).
 - Goldberger AL et al. *PhysioBank, PhysioToolkit, and PhysioNet.*
   Circulation 101(23):e215-e220 (2000).
+- Hannun AY, Rajpurkar P, Haghpanahi M, et al. *Cardiologist-level
+  arrhythmia detection and classification in ambulatory
+  electrocardiograms using a deep neural network.* Nat Med 25:65-69
+  (2019). doi:10.1038/s41591-018-0268-3
+- Bogun F, Anh D, Kalahasty G, et al. *Misdiagnosis of atrial
+  fibrillation and its clinical consequences.* Am J Med 117(9):636-642
+  (2004). doi:10.1016/j.amjmed.2004.06.024
+- Shah AP, Rubin SA. *Errors in the computerized electrocardiogram
+  interpretation of cardiac rhythm.* J Electrocardiol 40(5):385-390
+  (2007). doi:10.1016/j.jelectrocard.2007.03.008
+- Van Gelder IC, Rienstra M, Bunting KV, et al. *2024 ESC Guidelines for
+  the management of atrial fibrillation developed in collaboration with
+  the European Association for Cardio-Thoracic Surgery (EACTS).* Eur
+  Heart J 45(36):3314-3414 (2024). doi:10.1093/eurheartj/ehae176
 - Pan J, Tompkins WJ. *A real-time QRS detection algorithm.*
   IEEE Trans Biomed Eng 32(3):230-236 (1985).
 - Dash S, Chon KH, Lu S, Raeder EA. *Automatic real time detection of

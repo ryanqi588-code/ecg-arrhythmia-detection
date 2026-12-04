@@ -24,8 +24,8 @@ References are in the README.
 
 ## S1. Full test log
 
-Every fresh-data test of the project, in order. Tests 9, 11, 12 and 17 are the
-main paper's; the rest are below. All follow the main paper's protocol.
+Every fresh-data test of the project, in order. Tests 9, 11, 12, 17 and 18 are the
+main paper's (its tests 1–5); the rest are below. All follow the main paper's protocol.
 Downloaded files were checked against their expected sizes and
 incomplete ones re-fetched (3 for Georgia, 17 for PTB-XL); later scripts
 were first dry-run on stand-in files. **Exceptions**, each disclosed where
