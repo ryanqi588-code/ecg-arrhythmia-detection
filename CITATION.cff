@@ -13,13 +13,16 @@ keywords:
   - electrocardiogram
   - interpretable machine learning
   - pre-specified analysis
-version: v1.1
-doi: 10.5281/zenodo.24816013
+version: v1.2
+doi: 10.5281/zenodo.24816738
 date-released: 2026-12-04
 identifiers:
   - type: doi
+    value: 10.5281/zenodo.24816738
+    description: "v1.2 (cite this version: its archived push log covers every test, and it discloses when each test's data were downloaded)"
+  - type: doi
     value: 10.5281/zenodo.24816013
-    description: "v1.1 (cite this version: its archived push log covers every test)"
+    description: "v1.1"
   - type: doi
     value: 10.5281/zenodo.24238489
     description: "All versions (concept DOI)"
