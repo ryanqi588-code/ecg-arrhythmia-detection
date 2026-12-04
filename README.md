@@ -939,15 +939,18 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   bundle of the history, with checksums
   ([`export_registration_evidence.py`](export_registration_evidence.py)).
   Releases of this repository are archived on Zenodo
-  ([doi:10.5281/zenodo.24238489](https://doi.org/10.5281/zenodo.24238489), all versions; v1.0 is
-  [doi:10.5281/zenodo.24238490](https://doi.org/10.5281/zenodo.24238490), archived 2026-11-15 03:58 UTC),
+  ([doi:10.5281/zenodo.24238489](https://doi.org/10.5281/zenodo.24238489), all versions). **Cite
+  v1.1, [doi:10.5281/zenodo.24816013](https://doi.org/10.5281/zenodo.24816013)**
+  (archived 2026-12-04 06:16 UTC), whose push log runs to 2026-12-04 and
+  covers every test; v1.0 is
+  [doi:10.5281/zenodo.24238490](https://doi.org/10.5281/zenodo.24238490) (archived 2026-11-15 03:58 UTC),
   so the evidence survives even if GitHub's record changes. `git clone repo.bundle`
   rebuilds the history, and every commit hash above can be checked
   against it; `python check_registrations.py --archived` runs the
   timing check against the archived push log instead of GitHub's (CI
   runs both). v1.0 was archived before tests 17 and 18, so its push log
   can't confirm their timing: checked against it, those two tests are
-  "not found".
+  "not found". Against v1.1's, every test passes.
 - **Formal registration:** none. The study was not preregistered on
   OSF, a trial registry or similar. The pre-specification commits above,
   checked against GitHub's push log, are the only protocol record. (The
