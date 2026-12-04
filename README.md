@@ -59,7 +59,8 @@ doctors. Its only fresh tests with PAC recordings are at one US hospital,
 MIMIC-IV-ECG (test 18, and tests 14–16 in the supplement, which ran it
 without "needs review"), whose labels are the ECG machine's statements,
 not a doctor's; and 447 Holter crops from 14 patients in INCART (test 13,
-9.2% called AF; two patients supply 410 crops). Its other fresh tests
+9.2% of crops called AF, but 22.9% with each patient weighted equally,
+because two patients supply 410 of the 447 crops). Its other fresh tests
 (12, 17, and test 13's CODE-15% part) have no PAC label. So its PAC false-alarm rate
 on doctor-labelled 10 s ECGs has not been measured on fresh data.
 Re-scored on the already-used sets during later development (a

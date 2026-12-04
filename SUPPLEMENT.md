@@ -47,7 +47,7 @@ override threshold (test 15) was chosen after seeing test 14's data.
 | 10 | Shandong (SPH) flutter, sinus tachycardia | flutter model alongside the AF model | flutter **83.8%** (AF model alone 54.5%) | sinus tachycardia 3.7% | as developed; SVT untested |
 | 11 | SPH, Ningbo, CODE-15%, CODE test | the final AF model against a published deep network, a same-data CNN, and doctors | 98.4% (SPH), 92.0% (CODE-15%) | PAC 9.5% (SPH), 24.5% (Ningbo) | worse at AF vs PAC than both networks (AUC 0.9876 vs 0.9955–0.9960, after the test); pre-specified primary met (overall AUC within 0.01), but easy to meet with mostly normal comparisons |
 | 12 | CODE-15% part 1 (Brazil) | unmeasurable P waves marked as unmeasured, not absent | 91.7%, unchanged | non-AF 3.8% → **3.3%** | adopted |
-| 13 | INCART PAC crops, CODE-15% part 2 | hybrid: interpretable model screens, CNN confirms | 93.6% (alone 93.2%) | INCART PAC 9.2% → **2.7%**; non-AF 3.8% → 2.7% | offered as an alternative |
+| 13 | INCART PAC crops, CODE-15% part 2 | hybrid: interpretable model screens, CNN confirms | 93.6% (alone 93.2%) | INCART PAC 9.2% → **2.7%** (each patient weighted equally: 22.9% → 11.2%); non-AF 3.8% → 2.7% | offered as an alternative |
 | 14 | MIMIC-IV-ECG (USA), 1976 PAC and 976 AF patients | test 13's hybrid, unchanged, on many more patients | 84.6% (alone 85.3%) | PAC 14.3% → **8.8%** | PAC gain confirmed; sensitivity bar narrowly missed, so not confirmed |
 | 15 | MIMIC-IV-ECG, 1977 PAC and 982 new AF patients | hybrid plus override: interpretable probability ≥ 0.9 calls AF without the CNN | **85.4%** (alone 83.5%) | PAC 15.1% → **10.3%** | passed; offered as the alternative |
 | 16 | MIMIC-IV-ECG, 989 AF, 1971 PAC and 1986 sinus new patients | per-beat P-wave presence and a gated P-wave match, trained with MIMIC development data | **84.6%** (adopted 82.5%); under 80/min 76.1% (73.2%) | PAC 12.6% → 14.3%, sinus 0.8% unchanged | failed the PAC limit; adopted model stays |
@@ -922,15 +922,18 @@ sensitivity dropped by no more than 2 points.
 | CODE-15% part 2: non-AF called AF (18,447) | 3.8% (699) | **2.7%** (490) | −1.1 points (−1.4 to −0.9) |
 
 - **Both conditions met: the hybrid is offered as an alternative.** It
-  cuts PAC false alarms by about two-thirds and other false alarms by
-  about a quarter, with no loss of sensitivity.
+  cuts INCART PAC false alarms by about two-thirds counted by crop
+  (9.2% → 2.7%), or about half with each patient weighted equally
+  (22.9% → 11.2%), and other false alarms by about a quarter, with no
+  loss of sensitivity.
 - **The PAC evidence is thin.** Two patients supply 410 of the 447 crops
   (their false alarms fell from 8.0% to 1.6% and from 12.5% to 5.2%);
   among the other 12 patients, with 1–16 crops each, one got worse. The
   interval is by patient, but 14 patients from one database is little.
 - **Which to use** depends on the setting. The interpretable model alone
-  explains every decision; the hybrid makes about two-thirds fewer PAC
-  false alarms but can't explain the calls it removes. The interpretable
+  explains every decision; the hybrid makes about half to two-thirds fewer
+  PAC false alarms (by patient or by crop) but can't explain the calls it
+  removes. The interpretable
   model stays the main model of this project.
 
 **Test 14** ([`afib_mimic_test.py`](afib_mimic_test.py)), pre-specified
