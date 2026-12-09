@@ -3,7 +3,9 @@
 This supplement holds the work behind the main paper ([README](README.md)),
 which reports one claim: an interpretable 12-lead AF model tells AF from
 atrial premature beats less well than two neural networks (tests 9, 11,
-12, 17 and 18). Here are
+12, 17 and 18; confirmed in test 18 on the ECG machine's labels), and the
+shortfall lies in its features rather than its linear form (an analysis
+after the tests). Here are
 the beat detector it builds on, the earlier Holter, handheld and clinical
 models and the tests they failed or passed (tests 1–8), the calibration
 check, atrial flutter (test 10), a hybrid with a CNN (tests 13–15), and an

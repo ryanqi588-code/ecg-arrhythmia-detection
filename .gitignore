@@ -11,3 +11,9 @@ data/
 
 # re-runs of scripts whose outputs are committed (see outputs.py)
 rerun/
+
+# extra CNN seeds for the sensitivity analysis (afib_cnn_seeds.py), retrainable
+models/cnn_seeds/
+
+# blinded reading packet for the cardiologist re-read (afib_reread.py export); give it to the reader, not the repo
+reread_packet/

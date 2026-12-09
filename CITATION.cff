@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Interpretability costs accuracy at telling atrial fibrillation from atrial premature beats: an interpretable 12-lead ECG model against two neural networks"
+title: "An interpretable 12-lead ECG model for atrial fibrillation: where it falls short of neural networks"
 type: software
 authors:
   - family-names: Qi

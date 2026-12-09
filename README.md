@@ -1,4 +1,4 @@
-# Interpretability costs accuracy at telling atrial fibrillation from atrial premature beats: an interpretable 12-lead ECG model against two neural networks
+# An interpretable 12-lead ECG model for atrial fibrillation: where it falls short of neural networks
 
 [![tests](https://github.com/ryanqi588-code/ecg-arrhythmia-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/ryanqi588-code/ecg-arrhythmia-detection/actions/workflows/tests.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24238489.svg)](https://doi.org/10.5281/zenodo.24238489)
@@ -9,13 +9,20 @@ well as cardiologists (Hannun et al. 2019; Ribeiro et al. 2020). But a network c
 close can a model whose every input has a clinical name get, and where
 does it fall short?
 
-**Primary claim.** Interpretability has a measurable cost, and it is in
-telling AF from atrial premature beats (PACs): this model ranks AF
-against PACs worse than two neural networks, one published and one
+**Primary claim.** This interpretable model falls short of neural
+networks in one place: telling AF from atrial premature beats (PACs). It
+ranks AF against PACs worse than two networks, one published and one
 trained on the same data. This was seen first on doctor-labelled
-Chinese hospital ECGs (SPH, after test 11, about three times the ranking
-errors) and then pre-specified and confirmed on new US patients (test 18,
-1.4 times the ranking errors). Three limits apply:
+Chinese hospital ECGs (SPH, after test 11: about three times the ranking
+errors for the earlier model, about twice for the released one) and then pre-specified and confirmed on new US patients against
+the ECG machine's labels (test 18, 1.4 times the ranking errors; not
+confirmed on the subset whose AF another ECG supports). The shortfall
+lies in the features, not in the model being linear or interpretable:
+after the tests, an interpretable non-linear model (a GAM) and a black
+box (boosted trees) on the same 11 inputs did no better
+([features or linearity?](#features-or-linearity-after-the-tests)). So
+this measures the cost of these features, not of interpretability in
+general. Three limits apply:
 
 - **Test 18's labels are the ECG machine's, not a doctor's.** Computer
   ECG interpretation is known to misread rhythm, and to over-call AF in
@@ -28,6 +35,10 @@ errors) and then pre-specified and confirmed on new US patients (test 18,
   evidence is larger but was found after its test, not pre-specified.
 - **The SPH and doctor comparisons used an earlier version** of the
   model (commit `d8c5ce2`), not the one this repository releases.
+  Re-scored after the fact (not fresh data), the released model's SPH
+  AF-vs-PAC AUC is 0.9908 against 0.9955 (CNN) and 0.9960 (Ribeiro):
+  about twice the ranking errors, and both differences' intervals
+  include 0.
 - **The released model's false-alarm rate on PACs hasn't been measured
   on fresh doctor-labelled data** (see *Which model these numbers
   describe*, below).
@@ -65,7 +76,7 @@ network) was hard to fail and says little (see the test 11 row).
 
 | Test | Data (never used in development) | Result |
 |---|---|---|
-| **18: AF vs PAC, the confirmatory test**² | 2950 new US patients, MIMIC-IV-ECG (979 AF, 1971 PAC; machine labels) | **confirmed: worse than both networks at telling AF from PACs**, AUC 0.9070 against 0.9340 (CNN) and 0.9348 (Ribeiro), differences −0.0270 (95% CI −0.0379 to −0.0162) and −0.0279 (−0.0386 to −0.0174); 1.4 times the ranking errors here, against about 3 times at SPH (after the test); PAC called AF 13.7% against 8.9% and 11.5% (the adopted model's output; 1.0% more get "needs review") |
+| **18: AF vs PAC, the confirmatory test**² | 2950 new US patients, MIMIC-IV-ECG (979 AF, 1971 PAC; machine labels) | **confirmed on machine labels: worse than both networks at telling AF from PACs**, AUC 0.9070 against 0.9340 (CNN) and 0.9348 (Ribeiro), differences −0.0270 (95% CI −0.0379 to −0.0162) and −0.0279 (−0.0386 to −0.0174); 1.4 times the ranking errors here, against about 3 times at SPH (after the test); PAC called AF 13.7% against 8.9% and 11.5% (the adopted model's output; 1.0% more get "needs review") |
 | 9: AF detection¹ | 15,113 ECGs, Shandong Provincial Hospital (China) | sensitivity **98.4%** (95% CI 97.1–99.1%); false alarms **9.5%** on atrial premature beats, **0.1%** on normal ECGs; AUC 0.9958. Optimistic (spectrum bias): the only non-AF recordings were PACs and ECGs read as entirely normal, so other abnormal ECGs, common in practice, weren't tested |
 | 11: against deep learning¹ | the same ECGs, plus Ningbo (China) and CODE-15% (Brazil) | **worse at telling AF from atrial premature beats**: AF-vs-PAC AUC 0.9876 against 0.9960 for a published deep network and 0.9955 for a CNN trained on the same data, so **about three times as many AF–PAC pairs ranked the wrong way round** (1.2% vs 0.4%; calculated after the test), and 1.4–2.6 times as many false alarms on atrial premature beats. Pre-specified primary: overall AUC within the pre-set 0.01 of both networks (0.9958 vs 0.9984 and 0.9998), but with the networks near 1 and 13,905 of the 15,113 recordings normal ECGs, that margin was hard to miss |
 | 11: against doctors (secondary)¹ | 793 Brazilian ECGs read by residents and students | caught as much AF as the best readers (12 of 13), at lower specificity (96.4% vs 98.8–99.7%). The two cardiologists made the gold standard, so they aren't compared |
@@ -95,13 +106,23 @@ re-analysis, not a test; without "needs review";
 [`results/afib_hybrid_preview.csv`](results/afib_hybrid_preview.csv)),
 it caught 98.8% of SPH AF and called 8.9% of SPH and 25.2% of Ningbo PAC
 recordings AF, close to the tested version's 98.4%, 9.5% and 24.5%.
+Its SPH AF-vs-PAC AUC, re-scored the same way, is 0.9908 against the
+networks' 0.9955 (CNN) and 0.9960 (Ribeiro), differences −0.0047 (95% CI
+−0.0111 to +0.0015) and −0.0051 (−0.0110 to +0.0005): about twice the
+ranking errors, against about three times for the earlier model
+([`afib_nonlinear_posthoc.py`](afib_nonlinear_posthoc.py)).
 
-**Conclusion.** The interpretable model's real cost is atrial premature
-beats (PACs): it ranks AF against PACs worse than either network and
-makes more PAC false alarms. First seen after test 11 (about three times
-the ranking errors at SPH), this was then pre-specified and confirmed on
+**Conclusion.** The interpretable model's real weakness is atrial
+premature beats (PACs): it ranks AF against PACs worse than either
+network and makes more PAC false alarms. First seen after test 11 (about
+three times the ranking errors at SPH for the earlier model, about twice
+for the released one), this was then pre-specified and confirmed on
 2950 new patients at a US hospital (test 18), where the gap was smaller
-(1.4 times the ranking errors). Its overall
+(1.4 times the ranking errors). That confirmation rests on the ECG
+machine's labels: on the 159 AF recordings that another ECG of the same
+patient supports, the gap shrinks and its intervals include 0. A GAM
+and boosted trees on the same inputs did no better (after the tests), so
+the weakness is in the features, not the linear form. Its overall
 AUC is close to theirs only because normal ECGs, which every model gets
 right, make up most of the data. The gap is clearest on recordings with
 atrial premature complexes alone (8.1% called AF against 2.6% and 1.3%).
@@ -110,7 +131,7 @@ and this model's worst of all: it called 14 of 26 such recordings AF,
 against 5 for each network (a split after the test). Each of its errors
 can be traced to a named feature.
 
-This paper reports tests 9, 11 and 12, test 17 (a follow-up to 12) and test 18 (test 11's AF-vs-PAC finding, pre-specified and confirmed). The project ran eighteen tests in
+This paper reports tests 9, 11 and 12, test 17 (a follow-up to 12) and test 18 (test 11's AF-vs-PAC finding, pre-specified and confirmed on machine labels). The project ran eighteen tests in
 all, several of which failed; the beat detector, the earlier Holter,
 handheld and clinical models, atrial flutter, and a hybrid with a CNN
 are in the [supplement](SUPPLEMENT.md), with the
@@ -296,10 +317,15 @@ Test 11 compares the 12-lead model with:
   [`models/`](models/). Since the data and the cutoff rule are the
   same, it isolates the model more closely than a published network
   can. (Its cutoff came from 5-fold out-of-fold probabilities, this
-  model's from 10 folds, with the same grouping.) But it is one untuned architecture, trained once with one random
-  seed, so it shows what one reasonable black box gains on this data,
-  not the most a black box could gain: a tuned network, or another
-  seed, might do better or worse.
+  model's from 10 folds, with the same grouping.) But it is one untuned
+  architecture, so it shows what one reasonable black box gains on this
+  data, not the most a black box could gain. The tests used one training
+  run (seed 0); retrained after the tests with seeds 1–5
+  ([`afib_cnn_seeds.py`](afib_cnn_seeds.py); AUC only, no cutoffs), it
+  gave test 18 AF-vs-PAC AUCs of 0.9329–0.9368 against seed 0's 0.9340,
+  so this model's gap there was −0.0260 to −0.0299, with every interval
+  below 0. On CODE-15% (test 11) the gap varied more, −0.0079 to
+  −0.0134, and two of the five intervals excluded 0.
 - **Doctors**: on the CODE test set (827 Brazilian ECGs; gold standard
   from two cardiologists, a third deciding disagreements), the AF calls
   of two 4th-year cardiology residents, two 3rd-year emergency residents
@@ -404,7 +430,7 @@ pool the 1500 were drawn from. The data are left as tested.
   against each network, CI +9.5 to +57.7 against Ribeiro's), but the CNN
   ranks this group no better (AUC 0.9621). It has only 26 recordings.
 - **Test 18 pre-specified the AF-vs-PAC finding and confirmed it on new
-  patients.** The AF-vs-PAC comparison above was calculated after the
+  patients, against the ECG machine's labels.** The AF-vs-PAC comparison above was calculated after the
   test, so it was pre-specified as a prediction ([`afib_afpac_test.py`](afib_afpac_test.py),
   `9d6edc8`, with the list of recordings, before any signal was
   downloaded): on new MIMIC-IV-ECG patients (Boston, USA; one recording
@@ -432,15 +458,18 @@ pool the 1500 were drawn from. The data are left as tested.
   for the record. The networks always make a call. The primary AUC
   comparison ranks probabilities and is unaffected.
 
-  **Confirmed against both networks.** The gap is real but smaller than
-  SPH's: 1.4 times the ranking errors, not about 3 times. MIMIC's labels
+  **Confirmed against both networks, on machine labels.** The gap is
+  smaller than SPH's: 1.4 times the ranking errors, not about 3 times
+  (the earlier model's SPH figure; the released model's is about 2). MIMIC's labels
   are the ECG machine's, and on the 159 AF recordings confirmed by
   another AF ECG of the patient within 24 hours the differences shrink
   and their intervals include 0 (−0.0043, −0.0168 to +0.0102 against the
   CNN; −0.0075, −0.0191 to +0.0035 against Ribeiro's), so part of the gap
-  may come from doubtful machine labels. But SPH's labels came from
-  physicians and showed a larger gap, so doubtful machine labels can't
-  explain all of it; and the confirmed-AF group (159) is small, so its
+  may come from doubtful machine labels. SPH's labels came from
+  physicians and showed a larger gap, which argues against doubtful
+  labels explaining all of it, but that was the earlier model: re-scored,
+  the released model's SPH gap is about twice the ranking errors and its
+  intervals include 0, so this argument is weaker than it looks; and the confirmed-AF group (159) is small, so its
   interval is wide. Used MIMIC data (tests 14 and 15, shown in the plan)
   had already pointed the same way.
 - **PAC false alarms depend heavily on the hospital** for every model:
@@ -448,7 +477,9 @@ pool the 1500 were drawn from. The data are left as tested.
   shouldn't be quoted as general.
 - **In Brazilian primary care the gap looks small, but the labels may
   flatter this model.** On CODE-15% this model's AUC is 0.0092 below the
-  CNN's (−0.0190 to +0.0010), with the same sensitivity and slightly fewer
+  CNN's (−0.0190 to +0.0010; the CNN retrained with seeds 1–5 after the
+  tests gives −0.0079 to −0.0134, two of the five intervals excluding 0),
+  with the same sensitivity and slightly fewer
   false alarms (4.2% vs 4.6%). But CODE's AF label wasn't simply the
   cardiologist's: when the cardiologist reported AF and the automatic
   analysis didn't, it was kept only if the RR intervals varied enough;
@@ -506,6 +537,37 @@ beats are flagged as ectopic) fall into that rule and are pushed to AF.
 The networks don't have this failure mode. Because the model is
 interpretable, this cause could be found by reading its inputs, and it
 led directly to test 12.
+
+### Features or linearity? (after the tests)
+
+Is the AF-vs-PAC gap the price of an interpretable model, or of these
+particular features? A logistic model is both linear and limited to its
+inputs, so two models were fitted on the released model's 11 inputs
+and development data, after all the tests
+([`afib_nonlinear_posthoc.py`](afib_nonlinear_posthoc.py)): a GAM (one
+spline curve per feature, added up, so still interpretable) and
+gradient-boosted trees (a black box). Their settings were fixed before
+scoring and not tuned. SPH and test 18's MIMIC recordings were already
+used, so this describes; it doesn't test.
+
+| AF-vs-PAC AUC | Logistic (released) | GAM | Boosted trees | Same-data CNN | Ribeiro's network |
+|---|---|---|---|---|---|
+| Development (10-fold CV) | 0.9800 | 0.9809 | 0.9804 | | |
+| SPH, test 9 (671 AF, 537 PAC) | 0.9908 | 0.9903 | 0.9911 | 0.9955 | 0.9960 |
+| MIMIC-IV-ECG, test 18 (979 AF, 1971 PAC) | 0.9070 | 0.9064 | 0.9077 | 0.9340 | 0.9348 |
+| MIMIC, confirmed AF only (159 AF) | 0.9565 | 0.9495 | 0.9502 | 0.9608 | 0.9640 |
+
+Neither closes the gap. On test 18's recordings boosted trees are 0.0007
+above the logistic model (95% CI −0.0049 to +0.0063) and still 0.0263
+below the CNN (−0.0367 to −0.0158); the GAM is 0.0006 below the logistic
+model. On SPH all three are within 0.0006 of each other. So a more
+flexible model gets nothing more out of these 11 numbers: what separates
+AF from PACs better is in the waveform the networks see and the features
+don't capture. The cost measured here is of these features, not of
+interpretability itself, which is the distinction Rudin (2019) draws;
+a richer interpretable model would need better features, not a more
+flexible form. The refitted logistic model reproduces the released
+model's probabilities exactly on both sets.
 
 ## 4. Test 12: fixing the failure test 11 exposed
 
@@ -629,15 +691,21 @@ compares the model with two networks on the same recordings, with the
 same cutoff rule, pre-specified before the test data were opened (for
 some tests, after they were downloaded; [when the data arrived](#when-the-data-arrived)): one
 published network trained on far more data, and one CNN trained on the
-same development data (a single untuned architecture and training
-run).
+same development data (a single untuned architecture; one training run
+in the tests, five more after them).
 
-**What interpretability costs, measured instead of assumed.** The cost
-is in telling AF from atrial premature beats: the transparent model
-ranks AF–PAC pairs wrong 1.4–3 times as often as either network,
-depending on the hospital (pre-specified and confirmed in test 18), and the
+**What this model's transparency costs, measured instead of assumed.**
+The cost is in telling AF from atrial premature beats: the transparent
+model ranks AF–PAC pairs wrong 1.4–3 times as often as either network
+(3 for the earlier model at SPH, about 2 for the released one),
+depending on the hospital (pre-specified and confirmed in test 18 on the
+ECG machine's labels, but not on the 159 AF recordings another ECG
+supports), and the
 networks make 40–70% as many PAC
-false alarms. It does meet the pre-specified criterion (overall AUC within
+false alarms. It is a cost of the features rather than of
+interpretability as such: a GAM and boosted trees on the same 11 inputs
+rank no better ([after the tests](#features-or-linearity-after-the-tests)).
+It does meet the pre-specified criterion (overall AUC within
 0.01 of both black boxes, a margin that was hard to fail), catches as much AF as the best human readers
 (the earlier version, on 13 AF cases),
 and its errors can be traced to a named feature and a specific rule, as
@@ -960,7 +1028,7 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   edit; CI runs it on every push, and anyone can run it in a full clone
   (`python check_registrations.py`, standard library only). It also maps
   the paper's test numbers to the project's (paper tests 1–5 are project
-  tests 9, 11, 12, 17 and 18, as in the [table at the top](#interpretability-costs-accuracy-at-telling-atrial-fibrillation-from-atrial-premature-beats-an-interpretable-12-lead-ecg-model-against-two-neural-networks);
+  tests 9, 11, 12, 17 and 18, as in the [table at the top](#an-interpretable-12-lead-ecg-model-for-atrial-fibrillation-where-it-falls-short-of-neural-networks);
   script names keep the project's numbers).
   It shows
   ([table](SUPPLEMENT.md#checking-the-pre-specification-commits)):
@@ -1096,11 +1164,18 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   PTB-XL was the hardest development source (94.9% sensitivity), so
   results may be worse at other sites.
 - The comparison with doctors rests on 13 AF cases.
+- That the gap lies in the features rests on an analysis after the tests,
+  on data already used: one GAM and one boosted-tree model, with fixed
+  untuned settings. A tuned black box on the same 11 inputs might do a
+  little better, though on development data neither model gained more
+  than 0.001 in AUC.
 - The same-data CNN is one architecture, fixed in advance and not tuned,
-  trained once with one random seed. Its results don't show how much a
-  black box could gain at best, or how much training runs vary; a tuned
-  network, or results across several seeds, could widen or narrow the
-  gap.
+  so its results don't show how much a black box could gain at best. The
+  tests used one training run (seed 0). Five more runs after the tests
+  (seeds 1–5, AUC only) left test 18's result unchanged (every gap
+  between −0.0260 and −0.0299, every interval below 0), but on CODE-15%
+  seed 0 was at the small end of the gap (seeds 1–5: −0.0079 to
+  −0.0134).
 - Recordings whose P waves can't be measured (fewer than 3 usable
   regular beats) can't be called reliably: after the test 12 fix, 76% of
   such non-AF recordings were still called AF. Since test 17 they get
@@ -1124,7 +1199,12 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   ([supplement](SUPPLEMENT.md#better-labels-is-the-machines-af-confirmed-by-the-patients-other-ecgs)).
   So much of the gap is probably label error, though confirmed AF is
   also likely easier AF; only cardiologist labels, which need
-  credentialed access, can settle it. A fix adding per-beat P-wave
+  credentialed access, can settle it. A blinded cardiologist re-read of
+  300 of test 18's recordings (150 per machine label, drawn at random) is
+  planned; its sample and analysis are fixed in
+  [`afib_reread.py`](afib_reread.py) and
+  [`results/reread_sample.csv`](results/reread_sample.csv), committed
+  before any recording is read. A fix adding per-beat P-wave
   presence caught more AF (82.5% → 84.6%) but raised PAC false alarms by
   more than its pre-set limit allowed, so it wasn't adopted (supplement,
   test 16).
@@ -1150,7 +1230,7 @@ The paper's headline numbers (the summary, the results tables, the
 conclusion and discussion, and the main figures in each test's section)
 are computed from `results/` by [`paper_numbers.py`](paper_numbers.py):
 `python paper_numbers.py --check` (also run as a test in CI) fails if the
-text differs from any of its 40 headline numbers. The detailed tables in
+text differs from any of its 52 headline numbers. The detailed tables in
 each test's section and in the supplement are typed by hand from the
 `results/` files and are not checked automatically.
 

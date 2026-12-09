@@ -207,6 +207,54 @@ def numbers():
         "afib_afpac_test.csv")
     nconf = int(re.search(r"confirmed AF \((\d+)\)", " ".join(df.index)).group(1))
     add("Test 18", "confirmed AF", f"the {nconf} AF recordings confirmed", "afib_afpac_test_diffs.csv")
+    # ------------------------------------------------------------ after the tests: features or linearity?
+    ph = pd.read_csv(R + "afib_nonlinear_posthoc.csv")
+    sg = lambda x: ("+" if x > 0 else "") + neg(x, 4)
+    def get(st, cmp, m):
+        return ph[(ph.set == st) & (ph.comparison == cmp) & (ph.model == m)].iloc[0]
+    models = ["logistic", "GAM", "boosted", "cnn", "ribeiro"]
+    rows = {"Development (10-fold CV)": ("development (10-fold CV)", "AF vs PAC", models[:3]),
+            "SPH, test 9 (671 AF, 537 PAC)": ("SPH (test 9)", "AF vs PAC", models),
+            "MIMIC-IV-ECG, test 18 (979 AF, 1971 PAC)": ("MIMIC (test 18)", "AF vs PAC", models),
+            "MIMIC, confirmed AF only (159 AF)": ("MIMIC (test 18)", "confirmed AF vs PAC", models)}
+    for label, (st, cmp, ms) in rows.items():
+        cells = [f"{get(st, cmp, m).AUC:.4f}" for m in ms] + [""] * (5 - len(ms))
+        add("Features or linearity", label, f"| {label} | " + " | ".join(cells) + " |", "afib_nonlinear_posthoc.csv")
+    lc, lr = get("SPH (test 9)", "AF vs PAC", "logistic - cnn"), get("SPH (test 9)", "AF vs PAC", "logistic - ribeiro")
+    a_ = {m: get("SPH (test 9)", "AF vs PAC", m).AUC for m in ["logistic", "cnn", "ribeiro"]}
+    add("Which model", "released model's SPH AF-vs-PAC AUC",
+        f"is {a_['logistic']:.4f} against the networks' {a_['cnn']:.4f} (CNN) and {a_['ribeiro']:.4f} (Ribeiro), "
+        f"differences {neg(lc.AUC, 4)} (95% CI {neg(lc.lo, 4)} to {sg(lc.hi)}) and {neg(lr.AUC, 4)} "
+        f"({neg(lr.lo, 4)} to {sg(lr.hi)})", "afib_nonlinear_posthoc.csv")
+    ratios = [(1 - a_["logistic"]) / (1 - a_[m]) for m in ["cnn", "ribeiro"]]
+    assert all(1.75 <= r < 2.5 for r in ratios), ratios          # "about twice"
+    assert lc.hi > 0 and lr.hi > 0                                # "both differences' intervals include 0"
+    add("Which model", "released model's SPH ranking-error ratio", "about twice the ranking errors, against about three times",
+        "afib_nonlinear_posthoc.csv")
+    bl, bc = get("MIMIC (test 18)", "AF vs PAC", "boosted - logistic"), get("MIMIC (test 18)", "AF vs PAC", "boosted - cnn")
+    add("Features or linearity", "boosted trees on test 18",
+        f"boosted trees are {bl.AUC:.4f} above the logistic model (95% CI {neg(bl.lo, 4)} to {sg(bl.hi)}) and still "
+        f"{-bc.AUC:.4f} below the CNN ({neg(bc.lo, 4)} to {neg(bc.hi, 4)})", "afib_nonlinear_posthoc.csv")
+    gl = get("MIMIC (test 18)", "AF vs PAC", "GAM - logistic")
+    add("Features or linearity", "GAM on test 18", f"the GAM is {-gl.AUC:.4f} below the logistic model",
+        "afib_nonlinear_posthoc.csv")
+
+    # ------------------------------------------------------------ after the tests: CNN seeds 1-5
+    sd = pd.read_csv(R + "afib_cnn_seeds.csv")
+    sd = sd[sd.seed > 0]
+    t18 = sd[sd.comparison == "test 18: MIMIC, AF vs PAC"]
+    c15 = sd[sd.comparison == "test 11: code15, AF vs all"]
+    add("CNN seeds", "test 18 CNN AUC range", f"AF-vs-PAC AUCs of {t18['CNN AUC'].min():.4f}–{t18['CNN AUC'].max():.4f}",
+        "afib_cnn_seeds.csv")
+    assert (t18.hi < 0).all()                                     # "every interval below 0"
+    add("CNN seeds", "test 18 gap range", f"between {neg(t18.difference.max(), 4)} and {neg(t18.difference.min(), 4)}",
+        "afib_cnn_seeds.csv")
+    add("CNN seeds", "CODE-15% gap range", f"(seeds 1–5: {neg(c15.difference.max(), 4)} to {neg(c15.difference.min(), 4)})",
+        "afib_cnn_seeds.csv")
+    n_excl = int((c15.hi < 0).sum())
+    add("CNN seeds", "CODE-15% intervals excluding 0", f"{['no', 'one', 'two', 'three', 'four', 'five'][n_excl]} of the five intervals excluding 0",
+        "afib_cnn_seeds.csv")
+
     # The README says how many numbers this checks; check that too, so it can't go stale.
     add("Running it", "count of checked numbers", f"its {len(out)} headline numbers", "paper_numbers.py")
     return pd.DataFrame(out)

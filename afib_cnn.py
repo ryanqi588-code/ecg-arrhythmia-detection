@@ -99,10 +99,10 @@ def dev_data():
     return x, pd.DataFrame(meta)
 
 
-def build_model():
+def build_model(seed=0):
     import tensorflow as tf
     from tensorflow.keras import layers
-    tf.keras.utils.set_random_seed(0)
+    tf.keras.utils.set_random_seed(seed)
     inp = layers.Input((N_OUT, 12))
     h = layers.Conv1D(32, 15, padding="same", use_bias=False)(inp)
     h = layers.ReLU()(layers.BatchNormalization()(h))
@@ -120,10 +120,10 @@ def build_model():
     return model
 
 
-def fit(x, y):
+def fit(x, y, seed=0, verbose=0):
     w = {0: 0.5 * len(y) / max(1, (y == 0).sum()), 1: 0.5 * len(y) / max(1, (y == 1).sum())}
-    model = build_model()
-    model.fit(x, y, batch_size=64, epochs=25, class_weight=w, verbose=0, shuffle=True)
+    model = build_model(seed)
+    model.fit(x, y, batch_size=64, epochs=25, class_weight=w, verbose=verbose, shuffle=True)
     return model
 
 
