@@ -1117,10 +1117,12 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   ([`export_registration_evidence.py`](export_registration_evidence.py)).
   Releases of this repository are archived on Zenodo
   ([doi:10.5281/zenodo.24238489](https://doi.org/10.5281/zenodo.24238489), all versions). **Cite
-  v1.2, [doi:10.5281/zenodo.24816738](https://doi.org/10.5281/zenodo.24816738)**
-  (archived 2026-12-04 06:51 UTC), whose push log runs to 2026-12-04 and
-  covers every test, and which includes the data download times above;
-  v1.1 ([doi:10.5281/zenodo.24816013](https://doi.org/10.5281/zenodo.24816013))
+  v1.3, [doi:10.5281/zenodo.25027576](https://doi.org/10.5281/zenodo.25027576)**
+  (archived 2026-12-09 23:43 UTC), with the current title, the analyses
+  after the tests and the pre-specified cardiologist re-read. Its push log
+  is v1.1's, which runs to 2026-12-04 and covers every test. v1.2
+  ([doi:10.5281/zenodo.24816738](https://doi.org/10.5281/zenodo.24816738))
+  added the data download times above; v1.1 ([doi:10.5281/zenodo.24816013](https://doi.org/10.5281/zenodo.24816013))
   has the same push log without the download times; v1.0 is
   [doi:10.5281/zenodo.24238490](https://doi.org/10.5281/zenodo.24238490) (archived 2026-11-15 03:58 UTC),
   so the evidence survives even if GitHub's record changes. `git clone repo.bundle`
@@ -1129,7 +1131,7 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   timing check against the archived push log instead of GitHub's (CI
   runs both). v1.0 was archived before tests 17 and 18, so its push log
   can't confirm their timing: checked against it, those two tests are
-  "not found". Against v1.1's or v1.2's, every test passes.
+  "not found". Against v1.1's or any later release's, every test passes.
 - **Formal registration:** none. The study was not preregistered on
   OSF, a trial registry or similar. The pre-specification commits above,
   checked against GitHub's push log, are the only protocol record. (The
