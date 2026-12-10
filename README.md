@@ -9,6 +9,28 @@ well as cardiologists (Hannun et al. 2019; Ribeiro et al. 2020). But a network c
 close can a model whose every input has a clinical name get, and where
 does it fall short?
 
+**Contributions.**
+
+1. **A transparent AF detector for 10 s 12-lead ECGs, whose design is the
+   core of the paper** ([section 1](#1-methods-measuring-the-rhythm-and-the-atria)):
+   beats found on three leads at once, P-wave consistency over the
+   regular beats across all 12 leads, fibrillatory waves measured after
+   removing each recording's median beat, and an explicit "needs review"
+   when P waves can't be measured.
+2. **Where it falls short, and why** ([sections 4](#4-test-11-against-two-neural-networks)
+   and [5](#5-features-or-linearity-after-the-tests)): it ranks AF against
+   atrial premature beats worse than two neural networks, and a GAM and
+   boosted trees on the same 11 inputs do no better. The limit is how
+   atrial activity is measured, not the classifier, which says where to
+   work next.
+3. **Error analysis as a design method** ([section 6](#6-error-analysis-as-a-design-method-tests-11-12-and-17)):
+   a failure found in test 11 was traced through the inputs to one rule,
+   fixed on used data, and the fix confirmed on new data (test 12).
+4. **Reproducibility tools** ([section 7](#7-reproducibility-tools)):
+   pre-specification checked against GitHub's push log, a checksum
+   manifest checked against the publishers' own checksums, and a
+   duplicate detector across public ECG datasets.
+
 **Primary claim.** This interpretable model falls short of neural
 networks in one place: telling AF from atrial premature beats (PACs). It
 ranks AF against PACs worse than two networks, one published and one
@@ -20,7 +42,7 @@ confirmed on the subset whose AF another ECG supports). The shortfall
 lies in the features, not in the model being linear or interpretable:
 after the tests, an interpretable non-linear model (a GAM) and a black
 box (boosted trees) on the same 11 inputs did no better
-([features or linearity?](#features-or-linearity-after-the-tests)). So
+([section 5](#5-features-or-linearity-after-the-tests)). So
 this measures the cost of these features, not of interpretability in
 general. Three limits apply:
 
@@ -43,8 +65,8 @@ general. Three limits apply:
   on fresh doctor-labelled data** (see *Which model these numbers
   describe*, below).
 
-The comparison with doctors is secondary: one test set, 13 AF cases,
-and the earlier model.
+The comparison with doctors (one test set, 13 AF cases, the earlier
+model) is in the [supplement](SUPPLEMENT.md#s12-test-11-against-doctors).
 
 **Approach.** A logistic regression on 11 named features of a 10 s
 12-lead ECG: how irregular the heartbeat is, whether a consistent P wave
@@ -63,7 +85,7 @@ also count the earlier tests in the [supplement](SUPPLEMENT.md#s1-full-test-log)
 | Paper test | Project test | What it tests | Script |
 |---|---|---|---|
 | 1 | 9 | AF detection on 15,113 hospital ECGs (SPH) | [`afib_sph_test.py`](afib_sph_test.py) |
-| 2 | 11 | against two neural networks and doctors | [`afib_comparison_test.py`](afib_comparison_test.py) |
+| 2 | 11 | against two neural networks (and doctors, in the supplement) | [`afib_comparison_test.py`](afib_comparison_test.py) |
 | 3 | 12 | the fix for unmeasurable P waves | [`afib_unmeasured_test.py`](afib_unmeasured_test.py) |
 | 4 | 17 | "needs review" when P waves can't be measured | [`afib_abstain_test.py`](afib_abstain_test.py) |
 | 5 | 18 | AF vs atrial premature beats against both networks, on new patients | [`afib_afpac_test.py`](afib_afpac_test.py) |
@@ -79,7 +101,6 @@ network) was hard to fail and says little (see the test 11 row).
 | **18: AF vs PAC, the confirmatory test**² | 2950 new US patients, MIMIC-IV-ECG (979 AF, 1971 PAC; machine labels) | **confirmed on machine labels: worse than both networks at telling AF from PACs**, AUC 0.9070 against 0.9340 (CNN) and 0.9348 (Ribeiro), differences −0.0270 (95% CI −0.0379 to −0.0162) and −0.0279 (−0.0386 to −0.0174); 1.4 times the ranking errors here, against about 3 times at SPH (after the test); PAC called AF 13.7% against 8.9% and 11.5% (the adopted model's output; 1.0% more get "needs review") |
 | 9: AF detection¹ | 15,113 ECGs, Shandong Provincial Hospital (China) | sensitivity **98.4%** (95% CI 97.1–99.1%); false alarms **9.5%** on atrial premature beats, **0.1%** on normal ECGs; AUC 0.9958. Optimistic (spectrum bias): the only non-AF recordings were PACs and ECGs read as entirely normal, so other abnormal ECGs, common in practice, weren't tested |
 | 11: against deep learning¹ | the same ECGs, plus Ningbo (China) and CODE-15% (Brazil) | **worse at telling AF from atrial premature beats**: AF-vs-PAC AUC 0.9876 against 0.9960 for a published deep network and 0.9955 for a CNN trained on the same data, so **about three times as many AF–PAC pairs ranked the wrong way round** (1.2% vs 0.4%; calculated after the test), and 1.4–2.6 times as many false alarms on atrial premature beats. Pre-specified primary: overall AUC within the pre-set 0.01 of both networks (0.9958 vs 0.9984 and 0.9998), but with the networks near 1 and 13,905 of the 15,113 recordings normal ECGs, that margin was hard to miss |
-| 11: against doctors (secondary)¹ | 793 Brazilian ECGs read by residents and students | caught as much AF as the best readers (12 of 13), at lower specificity (96.4% vs 98.8–99.7%). The two cardiologists made the gold standard, so they aren't compared |
 | 12: fixing a failure test 11 exposed² | 18,875 ECGs, CODE-15% part 1 (Brazil) | false alarms 3.8% → **3.3%**, sensitivity unchanged (91.7%), AUC 0.9596 → 0.9707; adopted |
 | 17: follow-up to 12² | 18,883 ECGs, CODE-15% part 3 (Brazil) | when P waves can't be measured, "needs review" instead of a call: 215 false AF calls became "needs review", at the cost of 65 new flags and 16 AF calls; recordings needing a human look 1040 → 1105; adopted as an honest "can't tell" |
 
@@ -137,9 +158,241 @@ handheld and clinical models, atrial flutter, and a hybrid with a CNN
 are in the [supplement](SUPPLEMENT.md), with the
 [full test log](SUPPLEMENT.md#s1-full-test-log).
 
-## 1. Methods
+## 1. Methods: measuring the rhythm and the atria
 
-### How the tests were run
+The classifier is a plain logistic regression; the work is in its inputs.
+Each is computed by a short, documented function in [`ecg.py`](ecg.py)
+or [`af.py`](af.py). This section says how each is built and why, and
+which alternatives were tried and dropped. Every design choice was made
+on development data or on data already used by an earlier test, never
+on a test's own data.
+
+### Beats from three leads
+
+Every feature depends on where the beats are, and a 10 s ECG holds only
+roughly 8 to 20 of them, so one missed or extra beat visibly changes the
+rhythm features. [`ecg.detect_peaks_multilead`](ecg.py) finds beats on
+leads I, II and V1 together:
+
+1. Each lead is band-passed (0.5–40 Hz, zero-phase Butterworth) and
+   divided by its own size (99th percentile of |signal|), so no lead
+   dominates.
+2. The absolute slopes of the three leads are summed and smoothed over
+   80 ms. A QRS complex is steep in most leads at once; P and T waves
+   aren't.
+3. A beat is a peak of this envelope above 40% of its largest value in
+   the surrounding 2 s, at least 250 ms after the previous beat. A floor
+   (30% of the median local maximum) keeps the threshold from dropping
+   onto noise during pauses.
+4. A candidate within 360 ms of the previous beat and less than half as
+   steep is a T wave, and is dropped (after Pan and Tompkins 1985). So
+   are peaks within 100 ms of either end, where the filter is still
+   settling.
+
+*Why three leads.* The first 12-lead models found beats on lead II alone,
+with the adaptive-threshold detector of the project's Holter work
+(held-out MIT-BIH sensitivity and precision 99.57%;
+[supplement S2](SUPPLEMENT.md#s2-beat-detection)). Plots of PAC
+recordings wrongly called AF showed it picking up small wiggles when
+lead II was low-voltage, and jumping between the R and S waves of
+biphasic beats, which makes a regular rhythm look irregular. The
+summed-slope envelope peaks at the same point of every beat, whatever
+its polarity in any one lead. In development it cut false alarms on
+sinus and other rhythms (to 0.9% and 6.4%), though not on PACs
+([supplement](SUPPLEMENT.md#test-9-development-telling-af-from-atrial-premature-beats)).
+
+*Ventricular ectopic beats* are flagged on lead II
+([`ecg.flag_ectopic`](ecg.py)): a beat whose QRS (±80 ms) correlates
+below 0.9 with the median of the 15 beats either side, or that comes
+early (RR under 0.8 × the local median) and is followed by a pause (over
+1.15 ×). On MIT-BIH, the data its thresholds were chosen on, this flags
+97.6% of ventricular ectopic beats and 3.5% of normal beats. RR intervals that start or end at a flagged beat
+are left out of the rhythm features. The shape test is what makes this
+safe for AF: AF beats are conducted normally, keep their QRS shape, and
+so keep their irregularity. Atrial ectopic beats look normal and are
+rarely flagged (5%); the P-wave features deal with them instead.
+
+### The rhythm
+
+From the remaining RR intervals (plausible ones only, 0.25–2.5 s; at
+least 6, or the recording is left unscored; if removing ectopic beats
+leaves fewer, all plausible intervals are used), five standard measures
+of irregularity ([`af.window_features`](af.py)):
+
+- **CV** (spread relative to the mean) and **nRMSSD** (successive
+  differences relative to the mean), both log-transformed because they
+  span more than a decade;
+- **pNN50**, the share of successive differences over 50 ms, and
+  **TPR**, the turning-point ratio;
+- **`entropy_norm`**: the Shannon entropy of the RR histogram (16 bins
+  over the 5th–95th percentile range, so one missed or extra beat can't
+  stretch the range and squash the rest into a few bins), divided by
+  the mean entropy of the same number of random intervals. Plain entropy
+  falls when there are fewer beats, whatever the rhythm; dividing by
+  the random baseline keeps AF near 1 in a 10 s recording as in a long
+  one.
+
+These are the established rhythm features of the AF detection literature
+(Tateno and Glass 2001; Dash et al. 2009; Lake and Moorman 2011). On
+their own they can't tell AF from other irregular rhythms that keep their
+P waves, above all frequent atrial premature beats: in the first clinical
+development (CPSC crops), adding lead II P waves to them cut false alarms
+from 11.5% to 5.1% at the same sensitivity
+([supplement](SUPPLEMENT.md#test-6-georgia-with-lead-ii-p-waves-and-v1-f-waves)).
+
+### P waves: do the regular beats share one?
+
+AF is irregular RR intervals with no discernible, repeating P waves (Van
+Gelder et al. 2024). The P-wave features ask whether the beats *share* a
+P wave, not whether one can be seen, so no P-wave detector is needed:
+
+- For each beat, take the stretch from 300 to 60 ms before the R peak,
+  where a P wave sits ([`ecg.pr_segments`](ecg.py)), band-passed, mean
+  removed.
+- `p_match` is the share of beats whose stretch correlates above 0.5
+  with the median stretch ([`af.p_wave_features`](af.py)). In sinus
+  rhythm every stretch holds the same P wave, so most match. In AF it
+  holds fibrillatory waves that differ from beat to beat and average out
+  in the median, so few do.
+- **Only regular beats count**: not early (the RR before them at least
+  0.9 × the median of the 16 around them, [`af.regular_beats`](af.py))
+  and not flagged as ventricular. Premature beats carry their own
+  abnormal P waves, or none that can be seen, so counting them made
+  frequent ectopy look like AF. The regular beats between them still
+  share the sinus P wave; in AF none do. On Holter development data this
+  version alone separated AF from everything else with AUC 0.962
+  ([supplement](SUPPLEMENT.md#the-p-wave-override)).
+- `p_match_regular` is this in lead II, where P waves are usually
+  clearest; **`p_match_mean` averages it over all 12 leads**
+  ([`af.atrial_features`](af.py)). A 10 s recording has few beats, and a
+  P wave flat in one lead is clear in another, so the 12-lead mean is the
+  steadier sign; it is the model's strongest feature. Giving the model
+  the 12 per-lead values instead did only slightly better in development
+  (PAC false alarms 10.5% against 11.6%) at the cost of 9 more inputs, so
+  the mean was kept.
+- At least 3 regular beats are needed. A minimum of 5 left too many
+  normal 10 s recordings with too few.
+
+What didn't help, on development data: comparing each beat with a median
+that leaves it out, and subtracting the median QRS-T complex first so
+that at fast rates the previous T wave can't pass for a P wave (test 8
+development); and, after test 18, giving the model the shape of the
+P-wave stretch itself in four leads (96 inputs), which didn't cut PAC
+false alarms
+([supplement](SUPPLEMENT.md#the-p-wave-windows-shape-as-inputs-after-test-18-not-adopted)).
+The regular beats of a PAC recording have normal P waves, so whatever
+separates PACs from AF lies elsewhere ([section 5](#5-features-or-linearity-after-the-tests)).
+
+### Fibrillatory waves: what's left after removing the beat
+
+In AF the baseline between beats carries fibrillatory (f) waves at about
+4–9 Hz, clearest in V1. [`ecg.f_wave_activity`](ecg.py) subtracts the
+recording's median beat (from 250 ms before to 550 ms after each R peak:
+P, QRS and T) from the band-passed signal, filters what is left to
+4–9 Hz, and divides its RMS by the median beat's peak-to-peak size, so
+electrode gain and body size cancel (`log_f_wave`, V1, logged).
+Subtracting the median beat removes everything locked to the beats,
+including a sinus P wave, so what remains is atrial activity that isn't.
+
+That residual also holds slow baseline wander and the odd P waves of
+premature beats, which can be as large as f waves. So `f_ratio`
+([`ecg.f_wave_ratio`](ecg.py)) uses *where* the residual's power lies
+rather than how much there is: the share of its 1–30 Hz power (Welch
+spectrum) that falls in 4–9 Hz, in leads II and V1. Fibrillatory waves
+put most of it there; baseline wander and isolated P waves don't. Both
+measures need 3 complete beats; with fewer they're missing and are
+filled with the development median.
+
+In development, the 12-lead P-wave mean and the two f-wave ratios
+together cut PAC false alarms from 20.1% to 11.6%, with every source
+kept at about 95% sensitivity by the same cutoff rule
+([supplement](SUPPLEMENT.md#test-9-development-telling-af-from-atrial-premature-beats)).
+
+### When P waves can't be measured, and "needs review"
+
+With fewer than 3 regular, non-ventricular beats there is nothing to
+compare. That happens with noise, very fast rates and bundle branch
+block (whose wide beats the shape test flags as ventricular). The model
+of tests 9–11 scored it as `p_match` = 0, "no P waves", which reads as
+strong evidence of AF, and test 11 showed this to be its main source of
+confident false alarms ([section 6](#6-error-analysis-as-a-design-method-tests-11-12-and-17)).
+The released model instead:
+
+- sets **`p_unmeasured`** = 1 and fills `p_match_regular` and
+  `p_match_mean` with the medians of measured development recordings, so
+  missing evidence counts neither for nor against AF (test 12); and
+- **makes no call**: such a recording gets "needs review" (test 17),
+  because within this group no available feature tells AF from non-AF
+  (AUC 0.64). A model that can't tell should say so rather than guess.
+
+`p_unmeasured` is set from the number of usable beats (`n_p_beats` < 3,
+[`af.p_unmeasured`](af.py)).
+
+### The model, its cutoff and its outputs
+
+A logistic regression with balanced class weights on the 11 standardized
+inputs below (10 named features and `p_unmeasured`). Its cutoff is the
+strictest of the per-source 95%-sensitivity cutoffs on 10-fold
+out-of-fold development probabilities (section 2). It returns "AF", "not
+AF", "needs review", or "unscored" with a reason (too few beats, or a
+failed input check; [usability](#usability)), and with each call the
+contribution of every feature.
+
+| Feature | What it measures | Points towards AF when |
+|---|---|---|
+| CV | spread of the times between beats (RR intervals), relative to their mean | high |
+| nRMSSD | size of the changes from one RR interval to the next | (shares "variability" with CV) |
+| `entropy_norm` | how disordered the RR intervals are, scaled for the recording's length | high |
+| TPR | how often the RR series turns from rising to falling | (small weight) |
+| pNN50 | share of successive RR changes over 50 ms | high |
+| `p_match_regular` | lead II: share of regular beats whose pre-QRS stretch matches the typical P wave | low |
+| `p_match_mean` | the same, averaged over all 12 leads | low (the strongest feature) |
+| `log_f_wave` | lead V1: 4–9 Hz activity left after subtracting the typical beat | high |
+| `f_ratio_II`, `f_ratio_V1` | share of beat-free activity at AF's 4–9 Hz, which tells fibrillatory waves from slow baseline and P waves | high |
+| `p_unmeasured` | fewer than 3 regular beats, so P waves can't be measured (added after test 12) | slightly |
+
+How this model was arrived at, including the versions that failed, is
+in the
+[supplement](SUPPLEMENT.md#s5-the-road-to-the-12-lead-model-tests-68-test-9-development).
+Its full specification, with every coefficient, fill value and the
+cutoff, is in [section 9](#final-model-specification).
+
+![Two SPH ECGs with each feature's contribution](figures/afib_examples.png)
+
+*Each call can be read off its features. Two SPH recordings scored by
+the adopted model ([`predict.py`](predict.py)); leads II and V1 shown,
+all 12 used. Markers show the beats the model found (on leads I, II and
+V1); open markers are beats flagged as ventricular ectopic, whose RR
+intervals are left out of the rhythm features. Each bar is a feature's
+contribution to the log-odds of AF (its
+coefficient times its standardized value); the bars plus the intercept
+give the score. Red pushes towards AF, blue away. **Top:** AF, correctly
+called (probability 0.997), mainly because P waves don't match across
+the 12 leads and the RR intervals vary. **Bottom:** atrial premature
+beats wrongly called AF (0.686). The P-wave match correctly pushes
+against AF, but V1's fibrillatory-wave measures (the low-amplitude
+activity between beats in V1) and the RR variability of the counted
+beats outweigh it. The beats are small in lead II but clear in V1; the
+smaller wiggles between them were not counted. This recording is
+labelled occasional atrial premature complexes *and* frequent
+ventricular premature complexes: the four large complexes about every
+2 s are ventricular ectopics, and the detector flags them as such (6 of
+its 15 beats are flagged, including two narrow ones). The PAC group
+allows other findings, including ventricular ectopy (test 9 methods).
+The examples were chosen by a rule,
+not by eye: the median-probability recording among SPH AF called AF
+(667 of 675) and among SPH PAC called AF (50 of 539)
+([`afib_example_figure.py`](afib_example_figure.py)).*
+
+### Development data
+
+10,628 ten-second units (3416 AF, 1177 PAC) from three sources, all used
+up as test sets of earlier model versions (tests 4–8, in the
+[supplement](SUPPLEMENT.md#s5-the-road-to-the-12-lead-model-tests-68-test-9-development)):
+CPSC 2018 (China, cut into 10 s crops), PTB-XL (Germany) and
+Chapman-Shaoxing (China).
+
+## 2. How the tests were run
 
 - **Development and test data are kept apart.** Every design decision is
   made on data that has already been used (by cross-validation grouped by
@@ -194,71 +447,7 @@ lists every test with its result. The primary claim rests on two
 consistent results rather than one: the AF-vs-PAC gap seen after test 11
 on doctor-labelled data, and its pre-specified confirmation in test 18.
 
-### Development data
-
-10,628 ten-second units (3416 AF, 1177 PAC) from three sources, all used
-up as test sets of earlier model versions (tests 4–8, in the
-[supplement](SUPPLEMENT.md#s5-the-road-to-the-12-lead-model-tests-68-test-9-development)):
-CPSC 2018 (China, cut into 10 s crops), PTB-XL (Germany) and
-Chapman-Shaoxing (China).
-
-### The model
-
-Beats are found on the combined slope of leads I, II and V1
-([`ecg.detect_peaks_multilead`](ecg.py)), which avoids false
-irregularity when lead II is small or biphasic. The features
-([`af.clinical_features`](af.py)) follow the ECG definition of AF,
-irregular RR intervals with no discernible, regular P waves (Van Gelder
-et al. 2024), plus the fibrillatory activity between beats:
-
-| Feature | What it measures | Points towards AF when |
-|---|---|---|
-| CV | spread of the times between beats (RR intervals), relative to their mean | high |
-| nRMSSD | size of the changes from one RR interval to the next | (shares "variability" with CV) |
-| `entropy_norm` | how disordered the RR intervals are, scaled for the recording's length | high |
-| TPR | how often the RR series turns from rising to falling | (small weight) |
-| pNN50 | share of successive RR changes over 50 ms | high |
-| `p_match_regular` | lead II: share of regular beats whose pre-QRS stretch matches the typical P wave | low |
-| `p_match_mean` | the same, averaged over all 12 leads | low (the strongest feature) |
-| `log_f_wave` | lead V1: 4–9 Hz activity left after subtracting the typical beat | high |
-| `f_ratio_II`, `f_ratio_V1` | share of beat-free activity at AF's 4–9 Hz, which tells fibrillatory waves from slow baseline and P waves | high |
-| `p_unmeasured` | fewer than 3 regular beats, so P waves can't be measured (added after test 12) | slightly |
-
-In development, adding the 12-lead P-wave and f-wave features cut PAC
-false alarms from 20.1% to 11.6%, with every source kept at about 95%
-sensitivity by the same cutoff rule. How this model was
-arrived at, including the versions that failed, is in the
-[supplement](SUPPLEMENT.md#s5-the-road-to-the-12-lead-model-tests-68-test-9-development).
-Its full specification is [below](#final-model-specification).
-
-![Two SPH ECGs with each feature's contribution](figures/afib_examples.png)
-
-*Each call can be read off its features. Two SPH recordings scored by
-the adopted model ([`predict.py`](predict.py)); leads II and V1 shown,
-all 12 used. Markers show the beats the model found (on leads I, II and
-V1); open markers are beats flagged as ventricular ectopic, whose RR
-intervals are left out of the rhythm features. Each bar is a feature's
-contribution to the log-odds of AF (its
-coefficient times its standardized value); the bars plus the intercept
-give the score. Red pushes towards AF, blue away. **Top:** AF, correctly
-called (probability 0.997), mainly because P waves don't match across
-the 12 leads and the RR intervals vary. **Bottom:** atrial premature
-beats wrongly called AF (0.686). The P-wave match correctly pushes
-against AF, but V1's fibrillatory-wave measures (the low-amplitude
-activity between beats in V1) and the RR variability of the counted
-beats outweigh it. The beats are small in lead II but clear in V1; the
-smaller wiggles between them were not counted. This recording is
-labelled occasional atrial premature complexes *and* frequent
-ventricular premature complexes: the four large complexes about every
-2 s are ventricular ectopics, and the detector flags them as such (6 of
-its 15 beats are flagged, including two narrow ones). The PAC group
-allows other findings, including ventricular ectopy (test 9 methods).
-The examples were chosen by a rule,
-not by eye: the median-probability recording among SPH AF called AF
-(667 of 675) and among SPH PAC called AF (50 of 539)
-([`afib_example_figure.py`](afib_example_figure.py)).*
-
-## 2. Test 9: AF detection on 15,113 hospital ECGs
+## 3. Test 9: AF detection on 15,113 hospital ECGs
 
 **The test** ([`afib_sph_test.py`](afib_sph_test.py)): the Shandong
 Provincial Hospital database, 12-lead ECGs at 500 Hz labelled per ECG with
@@ -302,10 +491,10 @@ of its releases, so its AF labels couldn't be trusted.)
   easy normal recordings. The PAC false-alarm rate is the more useful
   number from this test.
 
-## 3. Test 11: against deep learning and doctors
+## 4. Test 11: against two neural networks
 
 Every earlier comparison was against this project's own earlier versions.
-Test 11 compares the 12-lead model with:
+Test 11 compares the 12-lead model with two neural networks:
 
 - **Ribeiro et al.'s deep neural network** (Nature Communications 2020),
   published with its weights and trained on 2.3 million Brazilian
@@ -326,16 +515,6 @@ Test 11 compares the 12-lead model with:
   so this model's gap there was −0.0260 to −0.0299, with every interval
   below 0. On CODE-15% (test 11) the gap varied more, −0.0079 to
   −0.0134, and two of the five intervals excluded 0.
-- **Doctors**: on the CODE test set (827 Brazilian ECGs; gold standard
-  from two cardiologists, a third deciding disagreements), the AF calls
-  of two 4th-year cardiology residents, two 3rd-year emergency residents
-  and two 5th-year medical students, released with that dataset. The two
-  cardiologists' own calls are released too, but the gold standard is
-  their shared diagnosis wherever they agree, settled by a senior
-  specialist who saw both annotations where they don't, so they are
-  graded against labels they mostly made and aren't independent
-  readers.
-
 Every model got its cutoff from the same development data by the same
 rule, and all were scored on the same recordings: those this model could
 score. The plan ([`afib_comparison_test.py`](afib_comparison_test.py))
@@ -354,7 +533,7 @@ above −0.01)? The test sets:
 | CODE-15%, part 0 (Brazil, mostly primary care, 2010–2016) | 18,851: 424 AF (1149 unscorable by this model) | this model and the CNN; Ribeiro's network was trained on CODE, so it's left out |
 | CODE test set | 793: 13 AF (34 unscorable) | this model and the CNN; it's Ribeiro's own test set |
 
-*A download fault found after the test* (by the checksum manifest below):
+*A download fault found after the test* (by the checksum manifest, [section 7](#data-checksum-manifest)):
 35 Ningbo headers had failed to download, and PhysioNet's 404 page was
 saved in their place. 34 are a folder quirk: each folder's `RECORDS` file
 lists the first recording of the next folder, and those were fetched from
@@ -504,42 +683,16 @@ pool the 1500 were drawn from. The data are left as tested.
   (AUC 0.96–0.97) than at SPH. 5.7% of its recordings (many 7 s long) had
   too few beats for this model.
 
-**Against doctors** (CODE test set, the 793 recordings this model could
-score; 13 AF, so every sensitivity has a wide interval):
+**Against doctors** (secondary; details in
+[supplement S12](SUPPLEMENT.md#s12-test-11-against-doctors)): on the 793
+CODE test-set ECGs this model could score, only 13 of them AF, it caught
+as much AF as the best readers (12 of 13), at lower specificity (96.4% vs
+98.8–99.7%) than the residents and students. With 13 AF cases this says
+little, and it is for the earlier model.
 
-| Reader | AF caught | Specificity |
-|---|---|---|
-| Cardiology residents | 10/13 | 99.6% |
-| Emergency residents | 8/13 | 99.7% |
-| Medical students | 12/13 | 98.8% |
-| Ribeiro's network, its published threshold | 10/13 | 100% |
-| Ribeiro's network, this project's cutoff rule | 12/13 | 99.1% |
-| Same-data CNN | 13/13 | 93.2% |
-| **This model** | **12/13** | **96.4%** |
+## 5. Features or linearity? (after the tests)
 
-This model catches as many of the 13 AF cases as the best readers, but
-it's set for 95% sensitivity, and its specificity (96.4%, 28 false alarms
-in 780) is below every independent reader's (98.8–99.7%). It can't trade
-down to the doctors' operating point: at least 8 non-AF ECGs score higher than every
-AF case.
-
-The two cardiologists aren't in the table because they made the gold
-standard (above). Graded against it they caught 10 and 12 of 13 at
-100% and 99.7% specificity
-([`results/afib_comparison_doctors.csv`](results/afib_comparison_doctors.csv)).
-
-**Why (error analysis after the run; nothing was changed in response).**
-Most of those confident false alarms have `p_match_mean` of exactly 0.
-That isn't measured absence of P waves: a recording with fewer than 3
-regular, non-ectopic beats is *scored* as P-wave-free, which reads as
-AF-like. Noisy, very fast and bundle-branch-block recordings (whose wide
-beats are flagged as ectopic) fall into that rule and are pushed to AF.
-The networks don't have this failure mode. Because the model is
-interpretable, this cause could be found by reading its inputs, and it
-led directly to test 12.
-
-### Features or linearity? (after the tests)
-
+This is the paper's main engineering result: it locates the shortfall.
 Is the AF-vs-PAC gap the price of an interpretable model, or of these
 particular features? A logistic model is both linear and limited to its
 inputs, so two models were fitted on the released model's 11 inputs
@@ -569,7 +722,56 @@ a richer interpretable model would need better features, not a more
 flexible form. The refitted logistic model reproduces the released
 model's probabilities exactly on both sets.
 
-## 4. Test 12: fixing the failure test 11 exposed
+**Where to work next.** The bottleneck is how atrial activity is
+measured, so a better classifier on these features won't help, and
+better atrial features might. This project's own results point to three
+places:
+
+- **The premature beats' own P waves.** The P-wave features look only at
+  the regular beats, and in a PAC recording those have normal P waves:
+  giving the model their full shape changed nothing
+  ([supplement](SUPPLEMENT.md#the-p-wave-windows-shape-as-inputs-after-test-18-not-adopted)).
+  A PAC is defined by its own early, abnormal P wave, which often sits on
+  the preceding T wave. A feature that looks for it there, for example
+  after subtracting the median T wave, hasn't been tried.
+- **The early beats' timing together with their atrial evidence.**
+  Features for "regular apart from early beats" separated AF from PACs
+  on their own (AUC up to 0.88) but added nothing once the 12-lead
+  P-wave mean was in
+  ([supplement](SUPPLEMENT.md#test-9-development-telling-af-from-atrial-premature-beats)),
+  so timing alone is already used up.
+- **AF on a regular rhythm.** The model catches 3 of 11 regular AF
+  recordings at SPH and the CNN 11 of 11 ([section 4](#4-test-11-against-two-neural-networks)).
+  Rhythm features can't see it, so it rests on the fibrillatory-wave
+  measures alone.
+
+Any new feature should be judged as test 18 judged this one: on AF-vs-PAC
+ranking, on new data, against the same networks.
+
+## 6. Error analysis as a design method: tests 11, 12 and 17
+
+An interpretable model's error can be traced to an input and the rule
+that produced it, fixed on data already used, and the fix tested on new
+data. Tests 11, 12 and 17 did this once, end to end: a failure in test 11,
+its cause found in the inputs, a fix developed on used data, a
+pre-specified test of the fix on new data (test 12), and a second rule
+for what the fix couldn't solve (test 17).
+
+### Step 1: the failure and its cause, read off the inputs (test 11)
+
+Test 11's most confident false alarms (on the CODE test set, at least 8
+non-AF ECGs scored above every AF case) were analysed after the run;
+nothing was changed in response. Most of them have `p_match_mean` of
+exactly 0.
+That isn't measured absence of P waves: a recording with fewer than 3
+regular, non-ectopic beats is *scored* as P-wave-free, which reads as
+AF-like. Noisy, very fast and bundle-branch-block recordings (whose wide
+beats are flagged as ectopic) fall into that rule and are pushed to AF.
+The networks don't have this failure mode. Because the model is
+interpretable, this cause could be found by reading its inputs, and it
+led directly to test 12.
+
+### Step 2: the fix, designed on used data
 
 **The fix.** A recording with fewer than 3 regular, non-ectopic beats
 used to get `p_match` = 0, "no P waves", which reads as AF. The fix adds
@@ -589,6 +791,8 @@ PTB-XL and Chapman only):
 | **+ unmeasured-P fix** | **0.993** | 0.974 | 16.2% | **3.6%** | **3.1%** |
 | Trained on all 7 sources | 0.986 | 0.965 | 18.7% | 4.5% | 3.6% |
 | All 7 sources + fix + RR-pattern features | 0.994 | 0.975 | 17.8% | 3.4% | 2.7% |
+
+### Step 3: the fix tested on new data (test 12)
 
 **The test** ([`afib_unmeasured_test.py`](afib_unmeasured_test.py)): the
 fix against the model of tests 9–11 on CODE-15% part 1 (Brazil; never
@@ -613,7 +817,8 @@ than 2 points.
   has no PAC label), and three in four unmeasurable non-AF recordings are
   still called AF.
 
-**Test 17: when P waves can't be measured, say "needs review" instead of guessing.**
+### Step 4: what the fix couldn't solve: "needs review" (test 17)
+
 Development on the used data showed why the fix stops short. Within
 recordings whose P waves can't be measured, no available feature tells
 AF from non-AF well (AUC 0.64), and the `p_unmeasured` flag itself pushes
@@ -657,11 +862,232 @@ already shown drops of 1.1–1.3 points.
 - **The 16 AF recordings sent to review aren't missed** if someone reads
   the review group (1.6% of recordings); counted as misses, sensitivity
   falls from 92.9% to 88.9%.
-- The adopted model's specification is [below](#final-model-specification).
+- The adopted model's specification is in [section 9](#final-model-specification).
   Tests 9–11 used the earlier version (commit `d8c5ce2`); its numbers
   there stand.
 
-## 5. Discussion
+### What made this possible
+
+Each false alarm decomposes into named contributions (the figure in
+[section 1](#the-model-its-cutoff-and-its-outputs)), so the confident
+false alarms could be grouped by the input that drove them, and one
+input, `p_match_mean` = 0, explained most of them. The rule behind it was
+a design decision (score "too few beats to measure" as "no P waves"),
+which could be changed and tested. The networks made fewer such errors,
+but when they do err, the cause doesn't point to a line of code in the
+same way. The same route also shows the method's limit: the fix cut
+false alarms only where the cause was a rule; the PAC gap, whose cause
+is in what the features capture, wasn't closed by any of the seven
+feature changes tried
+([supplement S8](SUPPLEMENT.md#s8-reducing-pac-false-alarms-hand-made-features-then-a-hybrid-tests-1315)).
+
+## 7. Reproducibility tools
+
+Four problems face anyone publishing results on public ECG data: showing
+that an analysis was fixed before the data were seen, showing the data
+are the publishers' releases, finding the same recording in two
+datasets, and keeping the paper's numbers in step with the code. This
+project built a tool for each. They were written for this project, but
+each rests on a general method and needs only its inputs changed to be
+reused.
+
+### Pre-specification checked against GitHub's push log
+
+Git commit times are set by the
+author's computer, so on their own they prove nothing.
+[`check_registrations.py`](check_registrations.py) checks the claims
+against GitHub's server-side log of pushes, which the author can't
+edit; CI runs it on every push, and anyone can run it in a full clone
+(`python check_registrations.py`, standard library only). It also maps
+the paper's test numbers to the project's (paper tests 1–5 are project
+tests 9, 11, 12, 17 and 18, as in the [table at the top](#an-interpretable-12-lead-ecg-model-for-atrial-fibrillation-where-it-falls-short-of-neural-networks);
+script names keep the project's numbers).
+It shows
+([table](SUPPLEMENT.md#checking-the-pre-specification-commits)):
+- for tests 8–18 and the label check, the pre-specification commit was
+  public on GitHub in an earlier push than the results (98 seconds to 2.3 hours
+  earlier); for tests 2–7 both arrived in the same push, so only the
+  commit times record the order;
+- the repository's only force push was on 9 October 2026, before the
+  first pre-specification commit, so none has been rewritten since;
+- no pre-specified test logic changed between that commit and the
+  results.
+  The code changes in that window (two error analyses appended after
+  the run and marked as such, a unit test, a figure script, one
+  constant moved in test 14's selection script, and, for test 17, the
+  "needs review" output added to `predict.py` after the test passed,
+  and test 18's download helper)
+  are listed in the supplement, and so are the later edits made after
+  the results: the scripts now read the committed recording lists and
+  write re-runs to `rerun/`, and test 18 calls `predict` as tested
+  (`checks=False`) and reports the model's actual output beside the
+  pre-specified rates.
+- For tests 14–16 the pre-specification commit also holds the list of test
+  recordings, chosen by seeded code from the public machine reports, and
+  re-running the selection (`python afib_mimic_select.py`, `... test15`,
+  `python afib_slowaf_test.py select`) reproduces each list exactly.
+  Test 13's INCART list is in its pre-specification commit too, but the code
+  that made it is not in the repository.
+
+What it can't show is when the data were downloaded or opened: the
+data sources keep no public download log.
+
+### When the data arrived
+
+The only record of when each test's data reached my computer is the
+local file creation time of the downloaded files
+([`data_arrival_times.py`](data_arrival_times.py),
+[`results/data_arrival_times.csv`](results/data_arrival_times.csv)).
+The table gives these times in minutes relative to GitHub's first push
+of each pre-specification commit (negative means before the push). For a
+single archive the time is when its download began; "unpacked" is the
+archive's extraction time.
+
+| Test (paper) | Data | Labels or headers | Signals |
+|---|---|---|---|
+| 3 | Challenge 2017 | | archive −30 |
+| 4 | CPSC 2018 | | −31 to −5 |
+| 5 | CPSC-extra | | −40 to −5 |
+| 6 | Georgia | | −107 to −7 |
+| 7 | PTB-XL | −149 | −147 to +322 |
+| 8 | Chapman | −13 to −5 | +0.5 to +232 |
+| 9 (1) | SPH | −10.5 | archive −10, unpacked +3 |
+| 10 | SPH (same download) | | unpacked −104 (for test 9) |
+| 11 (2) | Ningbo | | −57 to −48 |
+| | CODE-15% part 0 | −54 | archive −53, unpacked −31 |
+| | CODE test set | | archive −36, unpacked −34 |
+| 12 (3) | CODE-15% part 1 | (part 0's) | archive −16, unpacked +27 |
+| 13 | INCART, 20 recordings | −55 (beat annotations) | −1.5 |
+| | CODE-15% part 2 | (part 0's) | archive −1.3, unpacked +17 |
+| 14 | MIMIC-IV-ECG | −9.5 (machine reports) | +0.1 to +10 |
+| 15 | MIMIC-IV-ECG | (test 14's) | +0.1 to +6 |
+| 16 | MIMIC-IV-ECG | (test 14's) | +0.1 to +10 |
+| 17 (4) | CODE-15% part 3 | (part 0's) | archive +0.1, unpacked +21 |
+| 18 (5) | MIMIC-IV-ECG | (test 14's) | +0.4 to +11 |
+
+Tests 1–2 streamed their Holter records from PhysioNet, so there are no
+file times. Labels or headers before the push are by design for tests 8,
+9, 13 and 14, whose scripts choose recordings from them.
+
+So for tests 3–7, 9 (paper test 1), 11 (paper test 2), 12 (paper test 3)
+and 13, some or all of the test data were downloaded before the plan was
+pushed. For tests 3–7 and 11 all of it was; for tests 9, 12 and 13 the
+archives were unpacked only after the push. Whether any of it was opened
+before the push can't be shown either way: a file's creation time says
+nothing about whether it was read. Only for tests 14–18 (paper tests 4–5)
+do the times show the signals arriving after the push. They also explain
+why those runs were quick: each download began within a minute of the
+push (the MIMIC downloads took 6–11 minutes; CODE-15% part 3 was
+unpacked 21 minutes after the push), and the results were pushed 9–30
+minutes after the plan. File times are weak evidence in any case: they are local
+to one computer, they could be changed, and no one else can check them.
+They are reported here because they are the only record there is.
+
+### Archived outside GitHub
+
+[`registration_evidence/`](registration_evidence/)
+holds a copy of GitHub's push log, the full commit log and a git
+bundle of the history, with checksums
+([`export_registration_evidence.py`](export_registration_evidence.py)).
+Releases of this repository are archived on Zenodo
+([doi:10.5281/zenodo.24238489](https://doi.org/10.5281/zenodo.24238489), all versions). **Cite
+v1.3, [doi:10.5281/zenodo.25027576](https://doi.org/10.5281/zenodo.25027576)**
+(archived 2026-12-09 23:43 UTC), with the current title, the analyses
+after the tests and the pre-specified cardiologist re-read. Its push log
+is v1.1's, which runs to 2026-12-04 and covers every test. v1.2
+([doi:10.5281/zenodo.24816738](https://doi.org/10.5281/zenodo.24816738))
+added the data download times above; v1.1 ([doi:10.5281/zenodo.24816013](https://doi.org/10.5281/zenodo.24816013))
+has the same push log without the download times; v1.0 is
+[doi:10.5281/zenodo.24238490](https://doi.org/10.5281/zenodo.24238490) (archived 2026-11-15 03:58 UTC),
+so the evidence survives even if GitHub's record changes. `git clone repo.bundle`
+rebuilds the history, and every commit hash above can be checked
+against it; `python check_registrations.py --archived` runs the
+timing check against the archived push log instead of GitHub's (CI
+runs both). v1.0 was archived before tests 17 and 18, so its push log
+can't confirm their timing: checked against it, those two tests are
+"not found". Against v1.1's or any later release's, every test passes.
+
+*To reuse it:* [`check_registrations.py`](check_registrations.py) needs
+only the standard library, network access to GitHub's API and a full
+clone; another project replaces its table of (test, pre-specification
+commit, results commit, script) and runs it.
+
+### Data checksum manifest
+
+[`data_manifest.py`](data_manifest.py)
+records the SHA-256 of every downloaded file
+([`results/data_sha256sums.txt.gz`](results/data_sha256sums.txt.gz);
+check a copy with `gunzip -c results/data_sha256sums.txt.gz | shasum -a 256 -c`).
+It compares each file with the checksums the publisher posts: PhysioNet's
+SHA-256 lists, and Zenodo's and figshare's MD5s. Files unpacked from an
+archive are compared with that archive's member. 168,008 of 168,045 files
+match ([summary](results/data_manifest_summary.csv),
+[exceptions](results/data_manifest_problems.csv)), with no file differing
+from its release. The exceptions:
+- 35 Ningbo headers that had failed to download ([section 4](#4-test-11-against-two-neural-networks)): 34
+  fetched from the wrong folder, and one (JS23074) that the release
+  itself doesn't include;
+- Challenge 2017's zip and label file, for which PhysioNet posts no
+  checksums (the 17,059 files unpacked from the zip match it).
+
+The Holter databases (AFDB, LTAFDB, SVDB) were streamed and only cached,
+so they can't be checked.
+
+*To reuse it:* [`data_manifest.py`](data_manifest.py) maps each local
+file to its publisher's checksum list (PhysioNet's SHA256SUMS.txt,
+Zenodo's and figshare's APIs) and follows unpacked files back to their
+archive; another project lists its own sources.
+
+### Duplicate detector
+
+Checked after all the tests: [`check_duplicates.py`](check_duplicates.py)
+compares the 141,494 12-lead recordings any test or development set used
+(CPSC 2018 and CPSC-extra, PTB-XL, Chapman, Ningbo, Georgia, all of SPH,
+CODE-15% parts 0–3, the CODE test set, MIMIC-IV-ECG's selected
+recordings). First by an exact hash of each signal; then, to find the same
+ECG resampled, re-filtered or stored another way (as a release in another
+format would be), by matching beat times and comparing the aligned
+signals lead by lead (correlation and amplitude). 60 altered copies of
+real recordings (resampled, cropped, re-filtered, stored as float16),
+planted as controls, were all found. Every pair is in
+[`results/duplicate_check.csv`](results/duplicate_check.csv).
+
+| Overlap | Duplicate pairs | Effect |
+|---|---|---|
+| Chapman (development) and Ningbo (test 11) | 4 sinus recordings, exact copies | none: no model called any of them AF, and Ningbo's sinus false-alarm rates are unchanged without them (this model 1.93% → 1.94%) |
+| CPSC 2018 and CPSC-extra (supplement test 5) | 40 exact copies | test 5's cutoff was set on CPSC 2018, and 36 copies were scored in test 5, 16 of its 45 AF; on the 881 new recordings it caught 86.2% of AF (25/29), not 88.9% ([supplement](SUPPLEMENT.md#test-5-cpsc-2018-extra-clinical-cutoff)) |
+| CPSC 2018 or Chapman with SPH; CODE-15% with the CODE test set; any other two datasets | none | – |
+| CODE-15% parts (tests 11, 12, 13, 17) | 478 between parts, 170 within | the tests share some recordings; no model was trained on CODE-15% |
+| Within a dataset | SPH 168 (88 within test 9), Georgia 33, CPSC-extra 26, Chapman 11, CPSC 6, MIMIC-IV 2 | a few recordings counted twice |
+
+CODE-15%'s copies are of three kinds: the same exam sent twice; one
+tracing filed under up to 16 different patients (with different ages and
+sexes); and tracings stored at two gains (1.28×). Nine of its duplicate
+pairs carry opposite AF labels. In the development data, 83 pairs within
+and between CPSC, CPSC-extra and Chapman (under 1% of the 10,628 units)
+count a recording twice; the model was left as fitted.
+
+*To reuse it:* the method in [`check_duplicates.py`](check_duplicates.py)
+(an exact hash, then matching beat times and comparing the aligned
+signals lead by lead, with altered copies planted as controls) works for
+any set of ECG recordings; the loaders are this project's.
+
+### Numbers that can't drift
+
+The paper's headline numbers (the summary, the results tables, the
+conclusion and discussion, and the main figures in each test's section)
+are computed from `results/` by [`paper_numbers.py`](paper_numbers.py):
+`python paper_numbers.py --check` (also run as a test in CI) fails if the
+text differs from any of its 52 headline numbers. The detailed tables in
+each test's section and in the supplement are typed by hand from the
+`results/` files and are not checked automatically.
+Scripts never overwrite a committed result: a re-run writes to `rerun/`
+unless given `--force` ([`outputs.py`](outputs.py)), so a re-run can be
+compared with the published file. The analysis and network environments
+are pinned by lock files checked against the published results
+([section 11](#11-running-it)).
+
+## 8. Discussion
 
 **Prior feature-based and interpretable AF detection.** Most automatic
 AF detectors outside deep learning use the rhythm alone: Markov models
@@ -704,13 +1130,11 @@ supports), and the
 networks make 40–70% as many PAC
 false alarms. It is a cost of the features rather than of
 interpretability as such: a GAM and boosted trees on the same 11 inputs
-rank no better ([after the tests](#features-or-linearity-after-the-tests)).
+rank no better ([section 5](#5-features-or-linearity-after-the-tests)).
 It does meet the pre-specified criterion (overall AUC within
-0.01 of both black boxes, a margin that was hard to fail), catches as much AF as the best human readers
-(the earlier version, on 13 AF cases),
-and its errors can be traced to a named feature and a specific rule, as
-test 11's false alarms were. Against doctors it pays for its sensitivity
-with lower specificity.
+0.01 of both black boxes, a margin that was hard to fail), and its errors
+can be traced to a named feature and a specific rule, as test 11's false
+alarms were ([section 6](#6-error-analysis-as-a-design-method-tests-11-12-and-17)).
 
 **What it buys.** Each call comes with reasons a clinician can check on
 the strip (irregular RR intervals, missing P waves, fibrillatory
@@ -726,7 +1150,7 @@ more AF (tests 13–15), but at the price of letting the black box make
 most decisions. Both are in the
 [supplement](SUPPLEMENT.md#s8-reducing-pac-false-alarms-hand-made-features-then-a-hybrid-tests-1315).
 
-## 6. Reporting details (TRIPOD+AI)
+## 9. Reporting details (TRIPOD+AI)
 
 This section collects items of the TRIPOD+AI reporting guideline (Collins
 et al. 2024) that the
@@ -777,32 +1201,10 @@ stay in the AUC comparison.
 
 ### Duplicate recordings
 
-Checked after all the tests: [`check_duplicates.py`](check_duplicates.py)
-compares the 141,494 12-lead recordings any test or development set used
-(CPSC 2018 and CPSC-extra, PTB-XL, Chapman, Ningbo, Georgia, all of SPH,
-CODE-15% parts 0–3, the CODE test set, MIMIC-IV-ECG's selected
-recordings). First by an exact hash of each signal; then, to find the same
-ECG resampled, re-filtered or stored another way (as a release in another
-format would be), by matching beat times and comparing the aligned
-signals lead by lead (correlation and amplitude). 60 altered copies of
-real recordings (resampled, cropped, re-filtered, stored as float16),
-planted as controls, were all found. Every pair is in
-[`results/duplicate_check.csv`](results/duplicate_check.csv).
-
-| Overlap | Duplicate pairs | Effect |
-|---|---|---|
-| Chapman (development) and Ningbo (test 11) | 4 sinus recordings, exact copies | none: no model called any of them AF, and Ningbo's sinus false-alarm rates are unchanged without them (this model 1.93% → 1.94%) |
-| CPSC 2018 and CPSC-extra (supplement test 5) | 40 exact copies | test 5's cutoff was set on CPSC 2018, and 36 copies were scored in test 5, 16 of its 45 AF; on the 881 new recordings it caught 86.2% of AF (25/29), not 88.9% ([supplement](SUPPLEMENT.md#test-5-cpsc-2018-extra-clinical-cutoff)) |
-| CPSC 2018 or Chapman with SPH; CODE-15% with the CODE test set; any other two datasets | none | – |
-| CODE-15% parts (tests 11, 12, 13, 17) | 478 between parts, 170 within | the tests share some recordings; no model was trained on CODE-15% |
-| Within a dataset | SPH 168 (88 within test 9), Georgia 33, CPSC-extra 26, Chapman 11, CPSC 6, MIMIC-IV 2 | a few recordings counted twice |
-
-CODE-15%'s copies are of three kinds: the same exam sent twice; one
-tracing filed under up to 16 different patients (with different ages and
-sexes); and tracings stored at two gains (1.28×). Nine of its duplicate
-pairs carry opposite AF labels. In the development data, 83 pairs within
-and between CPSC, CPSC-extra and Chapman (under 1% of the 10,628 units)
-count a recording twice; the model was left as fitted.
+Checked after all the tests, with the duplicate detector of
+[section 7](#duplicate-detector): 4 Ningbo test recordings were also in
+the development data (no effect), and 16 of supplement test 5's 45 AF
+recordings were copies of recordings its cutoff was set on.
 
 ### Recordings that can't be scored
 
@@ -1021,117 +1423,10 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   by its results commit. Test 1 (LTAFDB) has no separate
   pre-specification commit. The exceptions to the protocol in the earlier tests are
   disclosed in the supplement where they happen.
-- **Checking the pre-specification commits:** git commit times are set by the
-  author's computer, so on their own they prove nothing.
-  [`check_registrations.py`](check_registrations.py) checks the claims
-  against GitHub's server-side log of pushes, which the author can't
-  edit; CI runs it on every push, and anyone can run it in a full clone
-  (`python check_registrations.py`, standard library only). It also maps
-  the paper's test numbers to the project's (paper tests 1–5 are project
-  tests 9, 11, 12, 17 and 18, as in the [table at the top](#an-interpretable-12-lead-ecg-model-for-atrial-fibrillation-where-it-falls-short-of-neural-networks);
-  script names keep the project's numbers).
-  It shows
-  ([table](SUPPLEMENT.md#checking-the-pre-specification-commits)):
-  - for tests 8–18 and the label check, the pre-specification commit was
-    public on GitHub in an earlier push than the results (98 seconds to 2.3 hours
-    earlier); for tests 2–7 both arrived in the same push, so only the
-    commit times record the order;
-  - the repository's only force push was on 9 October 2026, before the
-    first pre-specification commit, so none has been rewritten since;
-  - no pre-specified test logic changed between that commit and the
-    results.
-    The code changes in that window (two error analyses appended after
-    the run and marked as such, a unit test, a figure script, one
-    constant moved in test 14's selection script, and, for test 17, the
-    "needs review" output added to `predict.py` after the test passed,
-    and test 18's download helper)
-    are listed in the supplement, and so are the later edits made after
-    the results: the scripts now read the committed recording lists and
-    write re-runs to `rerun/`, and test 18 calls `predict` as tested
-    (`checks=False`) and reports the model's actual output beside the
-    pre-specified rates.
-  - For tests 14–16 the pre-specification commit also holds the list of test
-    recordings, chosen by seeded code from the public machine reports, and
-    re-running the selection (`python afib_mimic_select.py`, `... test15`,
-    `python afib_slowaf_test.py select`) reproduces each list exactly.
-    Test 13's INCART list is in its pre-specification commit too, but the code
-    that made it is not in the repository.
-
-  What it can't show is when the data were downloaded or opened: the
-  data sources keep no public download log.
-
-  #### When the data arrived
-
-  The only record of when each test's data reached my computer is the
-  local file creation time of the downloaded files
-  ([`data_arrival_times.py`](data_arrival_times.py),
-  [`results/data_arrival_times.csv`](results/data_arrival_times.csv)).
-  The table gives these times in minutes relative to GitHub's first push
-  of each pre-specification commit (negative means before the push). For a
-  single archive the time is when its download began; "unpacked" is the
-  archive's extraction time.
-
-  | Test (paper) | Data | Labels or headers | Signals |
-  |---|---|---|---|
-  | 3 | Challenge 2017 | | archive −30 |
-  | 4 | CPSC 2018 | | −31 to −5 |
-  | 5 | CPSC-extra | | −40 to −5 |
-  | 6 | Georgia | | −107 to −7 |
-  | 7 | PTB-XL | −149 | −147 to +322 |
-  | 8 | Chapman | −13 to −5 | +0.5 to +232 |
-  | 9 (1) | SPH | −10.5 | archive −10, unpacked +3 |
-  | 10 | SPH (same download) | | unpacked −104 (for test 9) |
-  | 11 (2) | Ningbo | | −57 to −48 |
-  | | CODE-15% part 0 | −54 | archive −53, unpacked −31 |
-  | | CODE test set | | archive −36, unpacked −34 |
-  | 12 (3) | CODE-15% part 1 | (part 0's) | archive −16, unpacked +27 |
-  | 13 | INCART, 20 recordings | −55 (beat annotations) | −1.5 |
-  | | CODE-15% part 2 | (part 0's) | archive −1.3, unpacked +17 |
-  | 14 | MIMIC-IV-ECG | −9.5 (machine reports) | +0.1 to +10 |
-  | 15 | MIMIC-IV-ECG | (test 14's) | +0.1 to +6 |
-  | 16 | MIMIC-IV-ECG | (test 14's) | +0.1 to +10 |
-  | 17 (4) | CODE-15% part 3 | (part 0's) | archive +0.1, unpacked +21 |
-  | 18 (5) | MIMIC-IV-ECG | (test 14's) | +0.4 to +11 |
-
-  Tests 1–2 streamed their Holter records from PhysioNet, so there are no
-  file times. Labels or headers before the push are by design for tests 8,
-  9, 13 and 14, whose scripts choose recordings from them.
-
-  So for tests 3–7, 9 (paper test 1), 11 (paper test 2), 12 (paper test 3)
-  and 13, some or all of the test data were downloaded before the plan was
-  pushed. For tests 3–7 and 11 all of it was; for tests 9, 12 and 13 the
-  archives were unpacked only after the push. Whether any of it was opened
-  before the push can't be shown either way: a file's creation time says
-  nothing about whether it was read. Only for tests 14–18 (paper tests 4–5)
-  do the times show the signals arriving after the push. They also explain
-  why those runs were quick: each download began within a minute of the
-  push (the MIMIC downloads took 6–11 minutes; CODE-15% part 3 was
-  unpacked 21 minutes after the push), and the results were pushed 9–30
-  minutes after the plan. File times are weak evidence in any case: they are local
-  to one computer, they could be changed, and no one else can check them.
-  They are reported here because they are the only record there is.
-
-  **Archived outside GitHub.** [`registration_evidence/`](registration_evidence/)
-  holds a copy of GitHub's push log, the full commit log and a git
-  bundle of the history, with checksums
-  ([`export_registration_evidence.py`](export_registration_evidence.py)).
-  Releases of this repository are archived on Zenodo
-  ([doi:10.5281/zenodo.24238489](https://doi.org/10.5281/zenodo.24238489), all versions). **Cite
-  v1.3, [doi:10.5281/zenodo.25027576](https://doi.org/10.5281/zenodo.25027576)**
-  (archived 2026-12-09 23:43 UTC), with the current title, the analyses
-  after the tests and the pre-specified cardiologist re-read. Its push log
-  is v1.1's, which runs to 2026-12-04 and covers every test. v1.2
-  ([doi:10.5281/zenodo.24816738](https://doi.org/10.5281/zenodo.24816738))
-  added the data download times above; v1.1 ([doi:10.5281/zenodo.24816013](https://doi.org/10.5281/zenodo.24816013))
-  has the same push log without the download times; v1.0 is
-  [doi:10.5281/zenodo.24238490](https://doi.org/10.5281/zenodo.24238490) (archived 2026-11-15 03:58 UTC),
-  so the evidence survives even if GitHub's record changes. `git clone repo.bundle`
-  rebuilds the history, and every commit hash above can be checked
-  against it; `python check_registrations.py --archived` runs the
-  timing check against the archived push log instead of GitHub's (CI
-  runs both). v1.0 was archived before tests 17 and 18, so its push log
-  can't confirm their timing: checked against it, those two tests are
-  "not found". Against v1.1's or any later release's, every test passes.
+- **Checking the pre-specification commits:** see
+  [section 7](#pre-specification-checked-against-githubs-push-log),
+  including [when the data arrived](#when-the-data-arrived) and the
+  archived copies.
 - **Formal registration:** none. The study was not preregistered on
   OSF, a trial registry or similar. The pre-specification commits above,
   checked against GitHub's push log, are the only protocol record. (The
@@ -1146,7 +1441,7 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   Ethics approvals for the original data collection are described in
   each source's publication.
 
-## 7. Limitations
+## 10. Limitations
 
 - Test 9's and test 11's SPH comparison group was PACs and ECGs read as
   entirely normal, with no other abnormal ECGs, so the 0.1% false-alarm
@@ -1165,7 +1460,7 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
 - PAC false alarms vary by hospital (9.5% at SPH, 24.5% at Ningbo), and
   PTB-XL was the hardest development source (94.9% sensitivity), so
   results may be worse at other sites.
-- The comparison with doctors rests on 13 AF cases.
+- The comparison with doctors ([supplement S12](SUPPLEMENT.md#s12-test-11-against-doctors)) rests on 13 AF cases.
 - That the gap lies in the features rests on an analysis after the tests,
   on data already used: one GAM and one boosted-tree model, with fixed
   untuned settings. A tuned black box on the same 11 inputs might do a
@@ -1229,17 +1524,11 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   the past, and it isn't cleared for clinical diagnosis. It hasn't been
   tested prospectively.
 
-## 8. Running it
+## 11. Running it
 
 Which script produces each test, figure and result file, and which early
 scripts are archived: [`SCRIPTS.md`](SCRIPTS.md).
-The paper's headline numbers (the summary, the results tables, the
-conclusion and discussion, and the main figures in each test's section)
-are computed from `results/` by [`paper_numbers.py`](paper_numbers.py):
-`python paper_numbers.py --check` (also run as a test in CI) fails if the
-text differs from any of its 52 headline numbers. The detailed tables in
-each test's section and in the supplement are typed by hand from the
-`results/` files and are not checked automatically.
+How the paper's numbers are kept in step with `results/`: [section 7](#numbers-that-cant-drift).
 
 **Exact versions.** Two isolated environments, each pinned by a lock file
 (Python 3.12.2 from python.org, macOS arm64). The networks need their own
@@ -1268,25 +1557,6 @@ The original environment for tests 1–16 is known only in part. Its
 cached features need numpy 2 and pyarrow, as the lock has, but its
 scikit-learn version wasn't recorded. Test 17 ran with numpy 2.2.6 and
 test 18 with numpy 1.26.4, both otherwise as locked.
-
-**The data are the public releases.** [`data_manifest.py`](data_manifest.py)
-records the SHA-256 of every downloaded file
-([`results/data_sha256sums.txt.gz`](results/data_sha256sums.txt.gz);
-check a copy with `gunzip -c results/data_sha256sums.txt.gz | shasum -a 256 -c`).
-It compares each file with the checksums the publisher posts: PhysioNet's
-SHA-256 lists, and Zenodo's and figshare's MD5s. Files unpacked from an
-archive are compared with that archive's member. 168,008 of 168,045 files
-match ([summary](results/data_manifest_summary.csv),
-[exceptions](results/data_manifest_problems.csv)), with no file differing
-from its release. The exceptions:
-- 35 Ningbo headers that had failed to download (above, test 11): 34
-  fetched from the wrong folder, and one (JS23074) that the release
-  itself doesn't include;
-- Challenge 2017's zip and label file, for which PhysioNet posts no
-  checksums (the 17,059 files unpacked from the zip match it).
-
-The Holter databases (AFDB, LTAFDB, SVDB) were streamed and only cached,
-so they can't be checked.
 
 ```bash
 pip install -r requirements.txt

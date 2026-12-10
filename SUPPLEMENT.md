@@ -23,6 +23,7 @@ References are in the README.
 - [S9. Reporting details for the supplementary tests](#s9-reporting-details-for-the-supplementary-tests)
 - [S10. Running the supplementary analyses](#s10-running-the-supplementary-analyses)
 - [S11. Limitations of the supplementary work](#s11-limitations-of-the-supplementary-work)
+- [S12. Test 11 against doctors](#s12-test-11-against-doctors)
 
 ## S1. Full test log
 
@@ -1421,3 +1422,41 @@ MIT-BIH, AFDB, LTAFDB and SVDB are fetched automatically and cached in
   (most patients have no other ECG that day), and the confirmation comes
   from the same machines. Cardiologist reports (credentialed access) would
   settle it.
+
+## S12. Test 11 against doctors
+
+Moved from the main paper, which keeps a one-line summary. Test 11
+(project numbering) also compared the earlier 12-lead model (commit
+`d8c5ce2`) with doctors' readings released with the CODE test set
+([`afib_comparison_test.py`](afib_comparison_test.py)): 827 Brazilian
+ECGs with a gold standard from two cardiologists, a third deciding
+disagreements, and the AF calls of two 4th-year cardiology residents, two
+3rd-year emergency residents and two 5th-year medical students. The two
+cardiologists' own calls are released too, but the gold standard is their
+shared diagnosis wherever they agree, settled by a senior specialist who
+saw both annotations where they don't, so they are graded against labels
+they mostly made and aren't independent readers.
+
+**Results** (CODE test set, the 793 recordings this model could
+score; 13 AF, so every sensitivity has a wide interval):
+
+| Reader | AF caught | Specificity |
+|---|---|---|
+| Cardiology residents | 10/13 | 99.6% |
+| Emergency residents | 8/13 | 99.7% |
+| Medical students | 12/13 | 98.8% |
+| Ribeiro's network, its published threshold | 10/13 | 100% |
+| Ribeiro's network, this project's cutoff rule | 12/13 | 99.1% |
+| Same-data CNN | 13/13 | 93.2% |
+| **This model** | **12/13** | **96.4%** |
+
+This model catches as many of the 13 AF cases as the best readers, but
+it's set for 95% sensitivity, and its specificity (96.4%, 28 false alarms
+in 780) is below every independent reader's (98.8–99.7%). It can't trade
+down to the doctors' operating point: at least 8 non-AF ECGs score higher than every
+AF case.
+
+The two cardiologists aren't in the table because they made the gold
+standard (above). Graded against it they caught 10 and 12 of 13 at
+100% and 99.7% specificity
+([`results/afib_comparison_doctors.csv`](results/afib_comparison_doctors.csv)).
