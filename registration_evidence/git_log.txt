@@ -1,3 +1,215 @@
+commit 264ff2deb2153c152992c5368998499761f533b4
+tree 06854c59661c6901bb1320391fd3d0151b88c336
+parents 2ca843c3aef0c0359d1f0e4bb22f20b3ffd62c79
+author ryanqi588-code 2026-12-09T16:49:08-08:00
+committer ryanqi588-code 2026-12-09T16:49:08-08:00
+
+    Related work: Zvuloni et al.'s tasks stated exactly; RawECGNet author name per Crossref
+
+
+M	README.md
+commit 2ca843c3aef0c0359d1f0e4bb22f20b3ffd62c79
+tree 2e5ff32a3a0a9e9f27ff485ec7bc21bc1bcace1e
+parents 0fd77490f57468fa64fd840edb072b5d8a90308f
+author ryanqi588-code 2026-12-09T16:28:26-08:00
+committer ryanqi588-code 2026-12-09T16:28:26-08:00
+
+    Related work: state Zvuloni et al.'s finding fully and address it; RawECGNet author list, details and single-lead ambulatory setting
+
+
+M	README.md
+commit 0fd77490f57468fa64fd840edb072b5d8a90308f
+tree 4b0ebecdcde691b0ca7e3e21f4fa1937f2431d1a
+parents 1275a22ef70195aaae9bb6e417f027bd256a6a88
+author ryanqi588-code 2026-12-09T16:24:18-08:00
+committer ryanqi588-code 2026-12-09T16:24:18-08:00
+
+    Discussion: rewrite 'What it buys' and the transparency-cost paragraph; add 2022-2024 methods work; fix the network/machine-label sentence; qualify contribution 5
+
+
+M	README.md
+commit 1275a22ef70195aaae9bb6e417f027bd256a6a88
+tree b07bb09cea984c59d023dd880dd58461545db101
+parents 8a0062ce3200a87ed33b5e9bd5d5959320656e3f
+author ryanqi588-code 2026-12-09T16:18:45-08:00
+committer ryanqi588-code 2026-12-09T16:18:45-08:00
+
+    Lead with label-independent contributions; make the AF-vs-PAC comparison conditional; state the re-read hasn't been carried out; add computational cost
+
+
+M	.zenodo.json
+M	CITATION.cff
+M	README.md
+M	SCRIPTS.md
+A	afib_compute_cost.py
+M	paper_numbers.py
+A	results/compute_cost.csv
+commit 8a0062ce3200a87ed33b5e9bd5d5959320656e3f
+tree 4cbf7ae76cae9f38020bce1c05dc10d3264a358f
+parents b85e158f7660aa0a11e26c4a816497accace4f4e
+author ryanqi588-code 2026-12-09T16:13:48-08:00
+committer ryanqi588-code 2026-12-09T16:13:48-08:00
+
+    Soften two claims: released model's SPH gap is not statistically clear; features-not-linearity is conditional on the gap holding on doctors' labels
+
+
+M	.zenodo.json
+M	README.md
+M	paper_numbers.py
+commit b85e158f7660aa0a11e26c4a816497accace4f4e
+tree a381913a9c62521b8c4556b10b28b1004fd1c88a
+parents c362b63f0afa06cae7a1239501bd672d9205bf33
+author ryanqi588-code 2026-12-09T16:09:35-08:00
+committer ryanqi588-code 2026-12-09T16:09:35-08:00
+
+    README: engineering framing; move TRIPOD data details to supplement S13
+
+
+M	README.md
+M	SUPPLEMENT.md
+commit c362b63f0afa06cae7a1239501bd672d9205bf33
+tree 65bae8e440e4e7f92ac50ac3f32bb4e904b05f94
+parents b649c7669f026e7062dc7ae621b410798444e597
+author ryanqi588-code 2026-12-09T16:06:20-08:00
+committer ryanqi588-code 2026-12-09T16:06:20-08:00
+
+    Restructure the paper around its methods and engineering results
+
+
+M	README.md
+M	SUPPLEMENT.md
+commit b649c7669f026e7062dc7ae621b410798444e597
+tree 595e8855e183139808743143d8d38efeeaea1537
+parents 7c6b2ff4fee0c9f3f47d2dd532667ae9666292a8
+author ryanqi588-code 2026-12-09T16:00:34-08:00
+committer ryanqi588-code 2026-12-09T16:00:34-08:00
+
+    Re-read: add a second reader for 100 recordings; state the plan's timing
+
+
+M	README.md
+M	afib_reread.py
+M	results/reread_sample.csv
+commit 7c6b2ff4fee0c9f3f47d2dd532667ae9666292a8
+tree c07875bf6801f30c175b78852fb758d96f45c68c
+parents 824fd64ad8f2fe5e203f4ba75830f8cd7d3378f2
+author ryanqi588-code 2026-12-09T15:53:38-08:00
+committer ryanqi588-code 2026-12-09T15:53:38-08:00
+
+    Cite v1.3 (doi:10.5281/zenodo.25027576), with the new title and the analyses after the tests
+
+
+M	CITATION.cff
+M	README.md
+commit 824fd64ad8f2fe5e203f4ba75830f8cd7d3378f2
+tree 28395352289f8c709f97998f500381dd92d3a53c
+parents 72ad448b2d5946f8770b55efea15343fe024125d
+author ryanqi588-code 2026-12-09T15:41:12-08:00
+committer ryanqi588-code 2026-12-09T15:41:12-08:00
+
+    New title; features vs linearity, released model on SPH, CNN seeds
+
+
+M	.gitignore
+M	.zenodo.json
+M	CITATION.cff
+M	README.md
+M	SCRIPTS.md
+M	SUPPLEMENT.md
+M	afib_cnn.py
+A	afib_cnn_seeds.py
+A	afib_nonlinear_posthoc.py
+M	paper_numbers.py
+A	results/afib_cnn_seeds.csv
+A	results/afib_nonlinear_posthoc.csv
+A	results/cnn_seeds_probs_code15.csv
+A	results/cnn_seeds_probs_codetest.csv
+A	results/cnn_seeds_probs_mimic18.csv
+A	results/cnn_seeds_probs_sph.csv
+commit 72ad448b2d5946f8770b55efea15343fe024125d
+tree d1091016c2189ddc311101af2687335c8e9058e8
+parents a76d67f6a4ed3e9e9cd3e54f3856bc0399498f48
+author ryanqi588-code 2026-12-09T15:41:12-08:00
+committer ryanqi588-code 2026-12-09T15:41:12-08:00
+
+    Pre-specify a blinded cardiologist re-read of test 18
+
+
+A	afib_reread.py
+A	results/reread_sample.csv
+commit a76d67f6a4ed3e9e9cd3e54f3856bc0399498f48
+tree 89ef632254183fdc3cb5c8b475686871d28e24b9
+parents 2a18083b05d32c0d5cba065437cdfdc7380a6180
+author ryanqi588-code 2026-12-03T23:02:04-08:00
+committer ryanqi588-code 2026-12-03T23:02:04-08:00
+
+    Cite v1.2 (doi:10.5281/zenodo.24816738), which includes the data download times
+
+
+M	CITATION.cff
+M	README.md
+commit 2a18083b05d32c0d5cba065437cdfdc7380a6180
+tree aba273cf9ad4191ba9f9260c0ce6d056af5319f9
+parents 09d03930f1ba859e83baddb54c55ed4f86128029
+author ryanqi588-code 2026-12-03T22:46:07-08:00
+committer ryanqi588-code 2026-12-03T22:46:07-08:00
+
+    Qualify the remaining "before opened" claims; report tests 17-18
+
+
+M	.zenodo.json
+M	README.md
+M	SUPPLEMENT.md
+M	afib_subgroups.py
+M	results/demographics.csv
+commit 09d03930f1ba859e83baddb54c55ed4f86128029
+tree 4cd2d651f637bed45e0feb9a1876661477a682e9
+parents a6d882403599b0067c558f62cc733446426ab43d
+author ryanqi588-code 2026-12-03T22:35:46-08:00
+committer ryanqi588-code 2026-12-03T22:35:46-08:00
+
+    Disclose when each test's data arrived, from local file times
+
+
+M	README.md
+M	SCRIPTS.md
+A	data_arrival_times.py
+A	results/data_arrival_times.csv
+commit a6d882403599b0067c558f62cc733446426ab43d
+tree 906c9cb7f120fb456c0ae2fd9d76f3819ebd034c
+parents bd7dcb71225cde4b4572ca65765d888579d29fb4
+author ryanqi588-code 2026-12-03T22:27:52-08:00
+committer ryanqi588-code 2026-12-03T22:27:52-08:00
+
+    Reviewer round: citations, multiple testing, S1 slip
+
+
+M	README.md
+M	SUPPLEMENT.md
+commit bd7dcb71225cde4b4572ca65765d888579d29fb4
+tree f3f86a4880170ad230da13463881f75c27a43eb1
+parents 5bc44f88c795a1027e9a022f138a94d773d1d2e8
+author ryanqi588-code 2026-12-03T22:18:51-08:00
+committer ryanqi588-code 2026-12-03T22:18:51-08:00
+
+    Cite v1.1 (doi:10.5281/zenodo.24816013), whose archived push log covers every test
+
+
+M	CITATION.cff
+M	README.md
+commit 5bc44f88c795a1027e9a022f138a94d773d1d2e8
+tree 67e579fabcb23a9078a2120f04272c8ce8253f9e
+parents 4734e62329f7636ad4e7ee63fac001fb67dba6a3
+author ryanqi588-code 2026-12-03T22:14:37-08:00
+committer ryanqi588-code 2026-12-03T22:14:37-08:00
+
+    Refresh registration_evidence/: push log through 2026-12-04, covering tests 17 and 18
+
+
+M	registration_evidence/SHA256SUMS
+M	registration_evidence/git_log.txt
+M	registration_evidence/github_push_log.json
+M	registration_evidence/repo.bundle
 commit 4734e62329f7636ad4e7ee63fac001fb67dba6a3
 tree 854b6e0f2f69262eac6be6fb8f9241beaa32a713
 parents 9c041e313f1c1eeca9b75e1029f10464d5f7af7f
