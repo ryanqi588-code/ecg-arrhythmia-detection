@@ -1155,8 +1155,9 @@ an abductive interpretation of each record (Teijeiro et al. 2017), which
 tied for first place. Rizwan et al. (2021) review the machine-learning
 methods. More recent work has compared and combined the two approaches
 directly. On 2.3 million 12-lead ECGs, Zvuloni et al. (2023) found that
-for traditional diagnosis tasks, AF among them, deep learning gave no
-meaningful improvement over a random forest on engineered features, and
+for the traditional 12-lead tasks (diagnosing six arrhythmias, AF among
+them, and predicting future AF) deep learning gave no meaningful
+improvement over a random forest on engineered features, and
 merging the two did no better than deep learning alone. That cuts
 against any general claim that interpretable features cost accuracy,
 and this study's results agree with it overall: on overall AUC the
@@ -1659,7 +1660,7 @@ Main paper:
   feature engineering and deep learning for diagnosis, risk prediction
   and age estimation based on the 12-lead ECG.* IEEE Trans Biomed Eng
   70(7):2227-2236 (2023).
-- Ben-Moshe N, Tsutsui K, Biton S, Zvuloni E, Sörnmo L, Behar JA.
+- Ben-Moshe N, Tsutsui K, Biton Brimer S, Zvuloni E, Sörnmo L, Behar JA.
   *RawECGNet: deep learning generalization for atrial fibrillation
   detection from the raw ECG.* IEEE J Biomed Health Inform
   28(9):5180-5188 (2024). doi:10.1109/JBHI.2024.3404877
