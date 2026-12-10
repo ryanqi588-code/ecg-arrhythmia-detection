@@ -38,11 +38,12 @@ recordings were labelled.
    detector across public ECG datasets, and a check that every headline
    number in this paper matches the result files.
 5. **Computational cost** ([section 8](#computational-cost)): 12 fitted
-   parameters in a 1.5 KB table, against 0.5 million for the same-data
-   CNN and 6.4 million for Ribeiro's network, and about 31 ms per ECG on
-   one CPU thread with NumPy and SciPy only. That isn't faster than the
-   small CNN (17 ms), but it needs no deep-learning runtime and fits
-   anywhere.
+   parameters in a 1.5 KB table (plus hand-set constants in the signal
+   processing, such as detector thresholds, filter bands and window
+   lengths), against 0.5 million for the same-data CNN and 6.4 million
+   for Ribeiro's network, and about 31 ms per ECG on one CPU thread with
+   NumPy and SciPy only. That isn't faster than the small CNN (17 ms),
+   but it needs no deep-learning runtime.
 
 **Comparison with neural networks (depends on the labels).** On the ECG
 machine's labels, the model ranks AF against atrial premature beats
@@ -55,7 +56,9 @@ difference is small (under 0.008 in AUC) and not statistically clear.
 So whether this detector really falls short of the networks on AF
 versus PACs is open. If it does, contribution 2 says the shortfall lies
 in the features, not in the model being linear or interpretable; if it
-doesn't, the networks may partly be fitting the ECG machine's errors.
+doesn't, the networks may tend to agree with the machine where the
+machine is wrong, for example because both respond to the same signal
+features (neither network was trained on MIMIC's labels).
 
 **Planned, not carried out: a blinded cardiologist re-read.** The way to
 settle this is doctors' labels for test 18. A blinded re-read of 300 of
@@ -752,8 +755,10 @@ from PACs better is in the waveform the networks see and the features
 don't capture: the cost is of these features, not of interpretability
 itself (the distinction Rudin 2019 draws), and a richer interpretable
 model would need better features, not a more flexible form. If it
-doesn't, the networks may partly be fitting the ECG machine's errors,
-and the features may be closer to the networks than test 18 suggests.
+doesn't, the networks may tend to agree with the ECG machine where the
+machine is wrong, for example because both respond to the same signal
+features (neither network was trained on MIMIC's labels), and the
+features may be closer to the networks than test 18 suggests.
 The cardiologist re-read of test 18, pre-specified but not yet carried
 out, would decide between the two;
 until then this section shows only that the classifier isn't the
@@ -1148,7 +1153,20 @@ of binary classifiers over a pool of more than 150 features (Datta et
 al. 2017), and a classifier built on clinically meaningful features from
 an abductive interpretation of each record (Teijeiro et al. 2017), which
 tied for first place. Rizwan et al. (2021) review the machine-learning
-methods. The case for an interpretable model when one performs about as
+methods. More recent work has compared and combined the two approaches
+directly. On 2.3 million 12-lead ECGs, a random forest on engineered
+features came close to an end-to-end network on arrhythmia diagnosis
+and AF risk prediction while needing much less data, and merging the two didn't
+beat the network alone (Zvuloni et al. 2023). For AF, networks that
+read the raw waveform rather than only RR intervals exploit atrial
+morphology, including f-waves, and did better than a rhythm-based
+network on two external datasets (Ben-Moshe et al. 2024). Explanations of trained ECG networks can now be
+checked against cardiologists' decision rules over whole datasets
+(Wagner et al. 2024), though they explain a network after the fact
+rather than constrain it. And the 2021 PhysioNet/CinC Challenge found
+that performance varied more across test databases than across lead
+sets (Reyna et al. 2022), which is why this study tests on several
+hospitals and reports per-site results. The case for an interpretable model when one performs about as
 well as a black box is made by Rudin (2019). This study adds 12-lead
 P-wave and fibrillatory-wave features to the rhythm features, and
 compares the model with two networks on the same recordings, with the
@@ -1158,27 +1176,29 @@ published network trained on far more data, and one CNN trained on the
 same development data (a single untuned architecture; one training run
 in the tests, five more after them).
 
-**What this model's transparency costs, measured instead of assumed.**
-The cost is in telling AF from atrial premature beats: the transparent
-model ranks AF–PAC pairs wrong 1.4–3 times as often as either network
-(3 for the earlier model at SPH, about 2 for the released one),
-depending on the hospital (pre-specified and confirmed in test 18 on the
-ECG machine's labels, but not on the 159 AF recordings another ECG
-supports), and the
+**What this model's transparency may cost.** If there is a cost, it is
+in telling AF from atrial premature beats. Point estimates put the
+transparent model's AF–PAC ranking errors at 1.4–3 times as often as
+either network's, and the
 networks make 40–70% as many PAC
-false alarms. It is a cost of the features rather than of
-interpretability as such: a GAM and boosted trees on the same 11 inputs
-rank no better ([section 5](#5-features-or-linearity-after-the-tests)).
+false alarms. But only two of those comparisons are clear: the earlier
+model at SPH (3 times, found after the test) and test 18 (1.4 times,
+pre-specified, on the ECG machine's labels). For the released model at
+SPH and on the 159 AF recordings another ECG supports, the difference
+isn't statistically clear. If the cost is real, it is a cost of the
+features rather than of interpretability as such: a GAM and boosted
+trees on the same 11 inputs rank no better
+([section 5](#5-features-or-linearity-after-the-tests)).
 It does meet the pre-specified criterion (overall AUC within
 0.01 of both black boxes, a margin that was hard to fail), and its errors
 can be traced to a named feature and a specific rule, as test 11's false
 alarms were ([section 6](#6-error-analysis-as-a-design-method-tests-11-12-and-17)).
 
-**What it buys.** Each call comes with reasons a clinician can check on
-the strip (irregular RR intervals, missing P waves, fibrillatory
-activity). When it fails, the cause can be read off its inputs and
-fixed, as test 11's false alarms led to test 12's fix; a network's
-errors don't point to their cause this directly.
+**What it buys.** When it fails, the cause can be read off its named
+inputs and fixed, as [section 6](#6-error-analysis-as-a-design-method-tests-11-12-and-17)
+shows end to end; a network's errors don't point to their cause this
+directly. Whether its named inputs also help a clinician check a call
+on the strip wasn't tested.
 
 **Closing the PAC gap.** Seven further attempts with hand-made features
 didn't move PAC false alarms beyond about 2 points. A hybrid, in which
@@ -1208,10 +1228,12 @@ All three are far faster than real time. This model's time is almost
 all signal processing (beat detection and the P-wave and f-wave
 measurements), and it varies with the recording; the networks' time is
 fixed. So the advantage is not speed but size and dependencies: the
-whole fitted model is 12 numbers that can be printed in a table
+fitted model is 12 numbers that can be printed in a table
 ([section 9](#final-model-specification)) and run without a
-deep-learning runtime, which matters for embedded ECG machines and for
-auditing.
+deep-learning runtime. The signal processing also has hand-set
+constants (detector thresholds, filter bands, window lengths); they are
+fixed in the code and weren't tuned on the test data, but they are part
+of the model's design and aren't counted in the 12.
 
 ## 9. Reporting details (TRIPOD+AI)
 
@@ -1626,6 +1648,22 @@ Main paper:
   IEEE Trans Biomed Eng 32(3):230-236 (1985).
 - Dash S, Chon KH, Lu S, Raeder EA. *Automatic real time detection of
   atrial fibrillation.* Ann Biomed Eng 37(9):1701-1709 (2009).
+- Zvuloni E, Read J, Ribeiro AH, Ribeiro ALP, Behar JA. *On merging
+  feature engineering and deep learning for diagnosis, risk prediction
+  and age estimation based on the 12-lead ECG.* IEEE Trans Biomed Eng
+  70(7):2227-2236 (2023).
+- Ben-Moshe N, Tsutsui K, Biton S, Sörnmo L, Behar JA. *RawECGNet: deep
+  learning generalization for atrial fibrillation detection from the
+  raw ECG.* IEEE J Biomed Health Inform (2024).
+  doi:10.1109/JBHI.2024.3404877
+- Wagner P, Mehari T, Haverkamp W, Strodthoff N. *Explaining deep
+  learning for ECG analysis: building blocks for auditing and knowledge
+  discovery.* Comput Biol Med 176:108525 (2024).
+  doi:10.1016/j.compbiomed.2024.108525
+- Reyna MA, Sadr N, Perez Alday EA, et al. *Issues in the automated
+  classification of multilead ECGs using heterogeneous labels and
+  populations.* Physiol Meas 43(8) (2022).
+  doi:10.1088/1361-6579/ac79fd
 - Collins GS, Moons KGM, Dhiman P, et al. *TRIPOD+AI statement: updated
   guidance for reporting clinical prediction models that use regression
   or machine learning methods.* BMJ 385:e078378 (2024).
