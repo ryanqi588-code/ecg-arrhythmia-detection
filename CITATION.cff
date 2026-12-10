@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "An interpretable 12-lead ECG model for atrial fibrillation: where it falls short of neural networks"
+title: "An interpretable 12-lead ECG model for atrial fibrillation: design, error analysis and a comparison with neural networks"
 type: software
 authors:
   - family-names: Qi

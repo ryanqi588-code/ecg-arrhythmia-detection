@@ -25,8 +25,9 @@ Setup and data: README, *Running it*.
 | After test 2: PAC split by ventricular ectopy | [`afib_comparison_ectopy.py`](afib_comparison_ectopy.py) | `results/afib_comparison_ectopy.csv` |
 | After test 2: CODE-15% labels and regular AF | [`afib_code15_labels.py`](afib_code15_labels.py) | `results/afib_code15_labels.csv` |
 | After the tests: GAM and boosted trees on the same features; released model's SPH AF-vs-PAC AUC | [`afib_nonlinear_posthoc.py`](afib_nonlinear_posthoc.py) | `results/afib_nonlinear_posthoc.csv` |
+| After the tests: computational cost (parameters, file size, time per ECG) of all three models | [`afib_compute_cost.py`](afib_compute_cost.py) | `results/compute_cost.csv` |
 | After the tests: the same-data CNN with seeds 1–5 (TensorFlow environment for `train` and `score`) | [`afib_cnn_seeds.py`](afib_cnn_seeds.py) | `results/cnn_seeds_probs_*.csv`, `results/afib_cnn_seeds.csv` |
-| Planned: a cardiologist's blinded re-read of 300 test 18 recordings (plan, sample, reading packet, analysis) | [`afib_reread.py`](afib_reread.py) | `results/reread_sample.csv` (the results file is written once the readings are back) |
+| Planned, not yet carried out: a cardiologist's blinded re-read of 300 test 18 recordings (plan, sample, reading packet, analysis) | [`afib_reread.py`](afib_reread.py) | `results/reread_sample.csv` (no readings exist yet; the results file is written once they are back) |
 | Subgroups and demographics (TRIPOD+AI) | [`afib_subgroups.py`](afib_subgroups.py) | `results/afib_subgroups.csv`, `results/demographics.csv` |
 | Limitations: MIMIC label check | [`afib_mimic_labels.py`](afib_mimic_labels.py) | `results/afib_mimic_labels.csv`, `results/afib_mimic_labels_diffs.csv` |
 | The paper's headline numbers, computed from results/ and checked against the README (detailed tables are not) | [`paper_numbers.py`](paper_numbers.py) (`--check`) | (prints each number and its source) |

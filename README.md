@@ -1,4 +1,4 @@
-# An interpretable 12-lead ECG model for atrial fibrillation: where it falls short of neural networks
+# An interpretable 12-lead ECG model for atrial fibrillation: design, error analysis and a comparison with neural networks
 
 [![tests](https://github.com/ryanqi588-code/ecg-arrhythmia-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/ryanqi588-code/ecg-arrhythmia-detection/actions/workflows/tests.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24238489.svg)](https://doi.org/10.5281/zenodo.24238489)
@@ -13,7 +13,8 @@ questions are how close that design gets to the networks, which part of
 the pipeline limits it, and whether named inputs make failures easier to
 find and fix.
 
-**Contributions.**
+**Contributions.** The first five don't depend on how the test
+recordings were labelled.
 
 1. **A transparent AF detector for 10 s 12-lead ECGs, whose design is the
    core of the paper** ([section 1](#1-methods-measuring-the-rhythm-and-the-atria)):
@@ -21,57 +22,65 @@ find and fix.
    regular beats across all 12 leads, fibrillatory waves measured after
    removing each recording's median beat, and an explicit "needs review"
    when P waves can't be measured.
-2. **Where it falls short, and why** ([sections 4](#4-test-11-against-two-neural-networks)
-   and [5](#5-features-or-linearity-after-the-tests)): it ranks AF against
-   atrial premature beats worse than two neural networks, and a GAM and
-   boosted trees on the same 11 inputs do no better. If the gap holds on
-   doctors' labels, the limit is how atrial activity is measured, not the
-   classifier, which says where to work next.
+2. **Features versus linearity** ([section 5](#5-features-or-linearity-after-the-tests)):
+   on every set, doctor-labelled or not, a GAM and gradient-boosted
+   trees on the same 11 inputs do no better than the logistic model
+   (AF-vs-PAC AUC within 0.001 of it everywhere except the 159
+   confirmed-AF recordings, where both are lower). Whatever limits this
+   detector, it isn't the classifier.
 3. **Error analysis as a design method** ([section 6](#6-error-analysis-as-a-design-method-tests-11-12-and-17)):
-   a failure found in test 11 was traced through the inputs to one rule,
-   fixed on used data, and the fix confirmed on new data (test 12).
+   a failure found in test 11 was traced through the named inputs to one
+   rule, fixed on used data, and the fix confirmed on new data (test 12);
+   what the fix couldn't solve became an explicit "needs review" (test 17).
 4. **Reproducibility tools** ([section 7](#7-reproducibility-tools)):
    pre-specification checked against GitHub's push log, a checksum
-   manifest checked against the publishers' own checksums, and a
-   duplicate detector across public ECG datasets.
+   manifest checked against the publishers' own checksums, a duplicate
+   detector across public ECG datasets, and a check that every headline
+   number in this paper matches the result files.
+5. **Computational cost** ([section 8](#computational-cost)): 12 fitted
+   parameters in a 1.5 KB table, against 0.5 million for the same-data
+   CNN and 6.4 million for Ribeiro's network, and about 31 ms per ECG on
+   one CPU thread with NumPy and SciPy only. That isn't faster than the
+   small CNN (17 ms), but it needs no deep-learning runtime and fits
+   anywhere.
 
-**Primary claim.** This interpretable model falls short of neural
-networks in one place: telling AF from atrial premature beats (PACs). It
-ranks AF against PACs worse than two networks, one published and one
-trained on the same data. This was seen first on doctor-labelled
-Chinese hospital ECGs (SPH, after test 11: about three times the ranking
-errors for the earlier model; for the released model the SPH difference
-is not statistically clear) and then pre-specified and confirmed on new US patients against
-the ECG machine's labels (test 18, 1.4 times the ranking errors; not
-confirmed on the subset whose AF another ECG supports). After the
-tests, an interpretable non-linear model (a GAM) and a black box
-(boosted trees) on the same 11 inputs did no better
-([section 5](#5-features-or-linearity-after-the-tests)). So if the gap
-is real, it lies in the features, not in the model being linear or
-interpretable, and measures the cost of these features, not of
-interpretability in general. But the clear gap appears only against
-test 18's machine labels; on SPH's doctor labels (released model) and on
-test 18's 159 confirmed-AF recordings the logistic model is within
-0.008 of both networks, with intervals that include 0. A blinded
-cardiologist re-read of test 18 is planned to settle it. Three limits
-apply:
+**Comparison with neural networks (depends on the labels).** On the ECG
+machine's labels, the model ranks AF against atrial premature beats
+(PACs) worse than both networks, one published and one trained on the
+same data: test 18, pre-specified, 2950 new US patients, 1.4 times the
+ranking errors, both intervals below 0. On doctor-labelled SPH data
+(the released model, re-scored after the fact) and on test 18's 159
+AF recordings that another AF ECG of the same patient confirms, the
+difference is small (under 0.008 in AUC) and not statistically clear.
+So whether this detector really falls short of the networks on AF
+versus PACs is open. If it does, contribution 2 says the shortfall lies
+in the features, not in the model being linear or interpretable; if it
+doesn't, the networks may partly be fitting the ECG machine's errors.
+
+**Planned, not carried out: a blinded cardiologist re-read.** The way to
+settle this is doctors' labels for test 18. A blinded re-read of 300 of
+its recordings (150 per machine label, drawn at random; a second reader
+on 100 of them) is pre-specified in [`afib_reread.py`](afib_reread.py)
+and [`results/reread_sample.csv`](results/reread_sample.csv) (commits
+`72ad448` and `b649c76`, 9 December 2026). **It has not been carried
+out: no recording has been read and there are no results.** It was
+planned after test 18's results were known, so it is pre-specified for
+the readings only. Details: [section 10](#10-limitations).
+
+Other limits on the comparison:
 
 - **Test 18's labels are the ECG machine's, not a doctor's.** Computer
   ECG interpretation is known to misread rhythm, and to over-call AF in
   particular: in one hospital 35% of patients whose ECG the computer
   read as AF had been misread (Bogun et al. 2004), and computer rhythm
   statements on non-sinus rhythms were right only about half the time
-  in another (Shah and Rubin 2007). On the 159
-  AF recordings that another AF ECG of the same patient confirms, the
-  gap shrinks and its intervals include 0. The doctor-labelled SPH
-  evidence is larger but was found after its test, not pre-specified.
+  in another (Shah and Rubin 2007).
 - **The SPH and doctor comparisons used an earlier version** of the
-  model (commit `d8c5ce2`), not the one this repository releases.
-  Re-scored after the fact (not fresh data), the released model's SPH
-  AF-vs-PAC AUC is 0.9908 against 0.9955 (CNN) and 0.9960 (Ribeiro).
-  Both differences' intervals include 0, so for the released model the
-  SPH gap is not statistically clear and isn't evidence for the claim
-  (the point estimates are about twice the ranking errors).
+  model (commit `d8c5ce2`), not the one this repository releases. That
+  version's SPH gap (about three times the ranking errors) was found
+  after its test, not pre-specified. Re-scored after the fact (not fresh
+  data), the released model's SPH AF-vs-PAC AUC is 0.9908 against 0.9955
+  (CNN) and 0.9960 (Ribeiro); both intervals include 0.
 - **The released model's false-alarm rate on PACs hasn't been measured
   on fresh doctor-labelled data** (see *Which model these numbers
   describe*, below).
@@ -146,15 +155,16 @@ estimates are about twice the ranking errors, against about three times
 for the earlier model, but they don't support the claim on their own
 ([`afib_nonlinear_posthoc.py`](afib_nonlinear_posthoc.py)).
 
-**Conclusion.** The interpretable model's real weakness is atrial
-premature beats (PACs): it ranks AF against PACs worse than either
-network and makes more PAC false alarms. First seen after test 11 (about
+**Conclusion.** On the ECG machine's labels the interpretable model
+ranks AF against PACs worse than either network and makes more PAC
+false alarms. First seen after test 11 (about
 three times the ranking errors at SPH for the earlier model; for the
 released model the SPH difference is not statistically clear), this was then pre-specified and confirmed on
 2950 new patients at a US hospital (test 18), where the gap was smaller
 (1.4 times the ranking errors). That confirmation rests on the ECG
 machine's labels: on the 159 AF recordings that another ECG of the same
-patient supports, the gap shrinks and its intervals include 0. A GAM
+patient supports, the gap shrinks and its intervals include 0, and the
+cardiologist re-read that would settle it hasn't been carried out. A GAM
 and boosted trees on the same inputs did no better (after the tests), so
 if the gap holds on doctors' labels, the weakness is in the features,
 not the linear form. Its overall
@@ -744,7 +754,8 @@ itself (the distinction Rudin 2019 draws), and a richer interpretable
 model would need better features, not a more flexible form. If it
 doesn't, the networks may partly be fitting the ECG machine's errors,
 and the features may be closer to the networks than test 18 suggests.
-The planned cardiologist re-read of test 18 decides between the two;
+The cardiologist re-read of test 18, pre-specified but not yet carried
+out, would decide between the two;
 until then this section shows only that the classifier isn't the
 limit. The refitted logistic model reproduces the released
 model's probabilities exactly on both sets.
@@ -927,7 +938,7 @@ against GitHub's server-side log of pushes, which the author can't
 edit; CI runs it on every push, and anyone can run it in a full clone
 (`python check_registrations.py`, standard library only). It also maps
 the paper's test numbers to the project's (paper tests 1–5 are project
-tests 9, 11, 12, 17 and 18, as in the [table at the top](#an-interpretable-12-lead-ecg-model-for-atrial-fibrillation-where-it-falls-short-of-neural-networks);
+tests 9, 11, 12, 17 and 18, as in the [table at the top](#an-interpretable-12-lead-ecg-model-for-atrial-fibrillation-design-error-analysis-and-a-comparison-with-neural-networks);
 script names keep the project's numbers).
 It shows
 ([table](SUPPLEMENT.md#checking-the-pre-specification-commits)):
@@ -1105,7 +1116,7 @@ The paper's headline numbers (the summary, the results tables, the
 conclusion and discussion, and the main figures in each test's section)
 are computed from `results/` by [`paper_numbers.py`](paper_numbers.py):
 `python paper_numbers.py --check` (also run as a test in CI) fails if the
-text differs from any of its 52 headline numbers. The detailed tables in
+text differs from any of its 54 headline numbers. The detailed tables in
 each test's section and in the supplement are typed by hand from the
 `results/` files and are not checked automatically.
 Scripts never overwrite a committed result: a re-run writes to `rerun/`
@@ -1176,6 +1187,31 @@ them by about a third on 1977 new US patients while catching slightly
 more AF (tests 13–15), but at the price of letting the black box make
 most decisions. Both are in the
 [supplement](SUPPLEMENT.md#s8-reducing-pac-false-alarms-hand-made-features-then-a-hybrid-tests-1315).
+
+### Computational cost
+
+Measured on the first 200 recordings of test 18, one at a time on one
+CPU thread, from a loaded 10 s 12-lead signal to an AF probability
+(file reading not timed; Apple M3 Max;
+[`afib_compute_cost.py`](afib_compute_cost.py),
+[`results/compute_cost.csv`](results/compute_cost.csv)). A measurement
+after the tests, not a test.
+
+| | This model | Same-data CNN | Ribeiro's network |
+|---|---|---|---|
+| Fitted parameters | 12 | 500,097 | 6,425,638 |
+| Model file | 1.5 KB (a CSV table) | 6.0 MB | 25 MB |
+| Time per ECG, median (95th percentile) | 31 ms (60 ms) | 17 ms (18 ms) | 76 ms (78 ms) |
+| Needs | NumPy, SciPy | TensorFlow | TensorFlow |
+
+All three are far faster than real time. This model's time is almost
+all signal processing (beat detection and the P-wave and f-wave
+measurements), and it varies with the recording; the networks' time is
+fixed. So the advantage is not speed but size and dependencies: the
+whole fitted model is 12 numbers that can be printed in a table
+([section 9](#final-model-specification)) and run without a
+deep-learning runtime, which matters for embedded ECG machines and for
+auditing.
 
 ## 9. Reporting details (TRIPOD+AI)
 
@@ -1399,14 +1435,20 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   easier AF
   ([supplement](SUPPLEMENT.md#better-labels-is-the-machines-af-confirmed-by-the-patients-other-ecgs)).
   A per-beat P-wave fix caught more AF (82.5% → 84.6%) but broke its
-  pre-set PAC limit and wasn't adopted (test 16). A blinded cardiologist
-  re-read of 300 test 18 recordings (150 per machine label, at random;
-  a second reader on 100) is planned, with sample and analysis fixed in
-  [`afib_reread.py`](afib_reread.py) and
-  [`results/reread_sample.csv`](results/reread_sample.csv) before any
-  reading. It was planned after test 18's results (19 November 2026;
-  plan 9 December), so it is pre-specified for the readings only. The
-  readers see images rendered from MIMIC-IV-ECG (Open Database License).
+  pre-set PAC limit and wasn't adopted (test 16).
+- **The cardiologist re-read is planned future work and has not been
+  carried out.** Whether the AF-vs-PAC gap is real depends on test 18's
+  machine labels, and only doctors' labels can settle it. A blinded
+  re-read of 300 test 18 recordings (150 per machine label, at random; a
+  second reader on 100, for agreement) is pre-specified, with sample and
+  analysis fixed in [`afib_reread.py`](afib_reread.py) and
+  [`results/reread_sample.csv`](results/reread_sample.csv) (commits
+  `72ad448` and `b649c76`) before any reading. No recording has been
+  read, so there are no results to
+  report or withhold. It was planned after test 18's results (19
+  November 2026; plan 9 December), so it is pre-specified for the
+  readings only. The readers will see images rendered from MIMIC-IV-ECG
+  (Open Database License).
 
 **Scope**
 

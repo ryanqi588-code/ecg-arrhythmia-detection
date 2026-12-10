@@ -256,6 +256,13 @@ def numbers():
         "afib_cnn_seeds.csv")
 
     # The README says how many numbers this checks; check that too, so it can't go stale.
+    cost = pd.read_csv("results/compute_cost.csv").set_index("model")
+    cell = lambda col, f: " | ".join(f(cost.loc[m, col]) for m in ["logistic", "cnn", "ribeiro"])
+    add("Computational cost", "parameters", "| Fitted parameters | " + cell("parameters", lambda v: f"{int(v):,}") + " |",
+        "compute_cost.csv")
+    add("Computational cost", "time per ECG", "| Time per ECG, median (95th percentile) | "
+        + " | ".join(f"{cost.loc[m, 'median_ms']:.0f} ms ({cost.loc[m, 'p95_ms']:.0f} ms)" for m in ["logistic", "cnn", "ribeiro"]) + " |",
+        "compute_cost.csv")
     add("Running it", "count of checked numbers", f"its {len(out)} headline numbers", "paper_numbers.py")
     return pd.DataFrame(out)
 

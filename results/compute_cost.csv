@@ -1,0 +1,4 @@
+model,recordings,median_ms,p95_ms,parameters,file_kb,machine
+logistic,200,31.1,60.1,12,1.5,"Apple M3 Max, Darwin, 1 thread"
+cnn,200,17.0,18.2,500097,6012.2,"Apple M3 Max, Darwin, 1 thread"
+ribeiro,200,75.8,77.9,6425638,25221.2,"Apple M3 Max, Darwin, 1 thread"
