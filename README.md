@@ -1154,13 +1154,20 @@ al. 2017), and a classifier built on clinically meaningful features from
 an abductive interpretation of each record (Teijeiro et al. 2017), which
 tied for first place. Rizwan et al. (2021) review the machine-learning
 methods. More recent work has compared and combined the two approaches
-directly. On 2.3 million 12-lead ECGs, a random forest on engineered
-features came close to an end-to-end network on arrhythmia diagnosis
-and AF risk prediction while needing much less data, and merging the two didn't
-beat the network alone (Zvuloni et al. 2023). For AF, networks that
-read the raw waveform rather than only RR intervals exploit atrial
-morphology, including f-waves, and did better than a rhythm-based
-network on two external datasets (Ben-Moshe et al. 2024). Explanations of trained ECG networks can now be
+directly. On 2.3 million 12-lead ECGs, Zvuloni et al. (2023) found that
+for traditional diagnosis tasks, AF among them, deep learning gave no
+meaningful improvement over a random forest on engineered features, and
+merging the two did no better than deep learning alone. That cuts
+against any general claim that interpretable features cost accuracy,
+and this study's results agree with it overall: on overall AUC the
+model is within 0.01 of both networks. This study looks specifically
+at AF against atrial premature beats, the hard pair where any gap
+would be concentrated, and finds one only on machine labels so far
+([section 4](#4-test-11-against-two-neural-networks)). For AF in single-lead, long-term ambulatory recordings,
+a network reading the raw waveform rather than only RR intervals, and
+so able to use atrial morphology including f-waves, did better than a
+rhythm-based network on two external datasets (Ben-Moshe et al. 2024);
+it is not a 12-lead comparison. Explanations of trained ECG networks can now be
 checked against cardiologists' decision rules over whole datasets
 (Wagner et al. 2024), though they explain a network after the fact
 rather than constrain it. And the 2021 PhysioNet/CinC Challenge found
@@ -1652,17 +1659,17 @@ Main paper:
   feature engineering and deep learning for diagnosis, risk prediction
   and age estimation based on the 12-lead ECG.* IEEE Trans Biomed Eng
   70(7):2227-2236 (2023).
-- Ben-Moshe N, Tsutsui K, Biton S, Sörnmo L, Behar JA. *RawECGNet: deep
-  learning generalization for atrial fibrillation detection from the
-  raw ECG.* IEEE J Biomed Health Inform (2024).
-  doi:10.1109/JBHI.2024.3404877
+- Ben-Moshe N, Tsutsui K, Biton S, Zvuloni E, Sörnmo L, Behar JA.
+  *RawECGNet: deep learning generalization for atrial fibrillation
+  detection from the raw ECG.* IEEE J Biomed Health Inform
+  28(9):5180-5188 (2024). doi:10.1109/JBHI.2024.3404877
 - Wagner P, Mehari T, Haverkamp W, Strodthoff N. *Explaining deep
   learning for ECG analysis: building blocks for auditing and knowledge
   discovery.* Comput Biol Med 176:108525 (2024).
   doi:10.1016/j.compbiomed.2024.108525
 - Reyna MA, Sadr N, Perez Alday EA, et al. *Issues in the automated
   classification of multilead ECGs using heterogeneous labels and
-  populations.* Physiol Meas 43(8) (2022).
+  populations.* Physiol Meas 43(8) (26 August 2022).
   doi:10.1088/1361-6579/ac79fd
 - Collins GS, Moons KGM, Dhiman P, et al. *TRIPOD+AI statement: updated
   guidance for reporting clinical prediction models that use regression
