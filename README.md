@@ -3,11 +3,15 @@
 [![tests](https://github.com/ryanqi588-code/ecg-arrhythmia-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/ryanqi588-code/ecg-arrhythmia-detection/actions/workflows/tests.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24238489.svg)](https://doi.org/10.5281/zenodo.24238489)
 
-**Question.** Atrial fibrillation (AF) is the most common serious heart
-rhythm problem, and deep neural networks now detect it on ECGs about as
-well as cardiologists (Hannun et al. 2019; Ribeiro et al. 2020). But a network can't say *why* it called AF. How
-close can a model whose every input has a clinical name get, and where
-does it fall short?
+**Question.** Deep neural networks detect atrial fibrillation (AF) on
+ECGs about as well as cardiologists (Hannun et al. 2019; Ribeiro et al.
+2020), but their inputs are raw samples, so a wrong call can't be traced
+to anything measurable. This paper builds the alternative: a signal-processing
+pipeline that turns a 10 s 12-lead ECG into 11 named measurements of
+rhythm and atrial activity, and a logistic model on top. The engineering
+questions are how close that design gets to the networks, which part of
+the pipeline limits it, and whether named inputs make failures easier to
+find and fix.
 
 **Contributions.**
 
@@ -1152,144 +1156,19 @@ most decisions. Both are in the
 
 ## 9. Reporting details (TRIPOD+AI)
 
-This section collects items of the TRIPOD+AI reporting guideline (Collins
-et al. 2024) that the
-sections above don't cover. Subgroup and demographic numbers come from
-[`afib_subgroups.py`](afib_subgroups.py), an analysis after the fact of
-the saved test outputs; nothing was refitted. It covers the main paper's
-tests 9, 11, 12, 17 and 18 (paper tests 1–5). The matching details for
-the supplementary tests are in
-[supplement S9](SUPPLEMENT.md#s9-reporting-details-for-the-supplementary-tests).
-
-### Data sources, participants and timing
-
-| Data | Where | When | Labels | Used for |
-|---|---|---|---|---|
-| CPSC 2018 + extra | 11 hospitals, China | released 2018 | diagnosis codes per recording | development |
-| PTB-XL | Physikalisch-Technische Bundesanstalt, Germany | 1984–2001 (recording dates in the database) | cardiologist reports, validated by a second cardiologist | development |
-| Chapman-Shaoxing | Shaoxing People's Hospital, Zhejiang (China) | not given in the release | rhythm per ECG by physicians | development |
-| SPH | Shandong Provincial Hospital, Jinan (China) | August 2019 – August 2020 | AHA statements standardized from physicians' reports | tests 9 and 11 |
-| Ningbo | Ningbo First Hospital (China), via Challenge 2021 | not given in the release | diagnosis codes (AF/flutter codes unreliable) | test 11 (PAC and sinus only) |
-| CODE-15% | Telehealth Network of Minas Gerais, Brazil, mostly primary care | 2010–2016 | cardiologist reports (text-mined) combined with automatic analysis; AF reported only by the cardiologist was kept only if the RR intervals varied enough, otherwise it was reviewed by medical students, and rejected AF counts as not-AF | tests 11 (part 0), 12 (part 1) and 17 (part 3) |
-| CODE test set | as CODE-15% | as CODE-15% | two cardiologists, a third deciding disagreements | test 11 |
-| MIMIC-IV-ECG | Beth Israel Deaconess Medical Center, Boston (USA), hospital ECGs | 2008–2019 | the ECG machine's report statements (not reviewed by a cardiologist) | test 18 (AF and PAC only) |
-
-**Eligibility.** Recordings were chosen from labels or headers alone,
-before any signal was looked at, by the rules in each test's section:
-AF without atrial flutter; PAC without AF or flutter; and a normal or
-sinus-rhythm group with no AF, flutter, ectopy or pacing. All recordings
-in each test that met the rules were used, except in test 18: one
-recording per patient, 1000 AF and 2000 PAC patients drawn at random
-(seed 4) from the machine reports, after leaving out the patients of
-supplement tests 14–16 and test 16's development set. Test 17 used all
-of CODE-15% part 3. The tests use the first 10 s of each recording.
-
-**Flow of recordings in each test.**
-
-| Test | Selected | Too few beats (unscored) | Scored |
-|---|---|---|---|
-| 9 SPH | 15,119 | 6 (4 AF, 2 PAC) | 15,113 |
-| 11 Ningbo | 2541 | 1 | 2540 |
-| 11 CODE-15% part 0 | 20,000 | 1149 (22 AF) | 18,851 |
-| 11 CODE test set | 827 | 34 (0 AF) | 793 |
-| 12 CODE-15% part 1 | 20,000 | 1125 (17 AF) | 18,875 |
-| 17 CODE-15% part 3 | 20,000 | 1117 (18 AF) | 18,883 |
-| 18 MIMIC-IV-ECG | 3000 (one per patient) | 50 (21 AF, 29 PAC) | 2950 |
-
-In test 18, 51 more scored recordings were marked "needs review"; they
-stay in the AUC comparison.
-
-### Duplicate recordings
-
-Checked after all the tests, with the duplicate detector of
-[section 7](#duplicate-detector): 4 Ningbo test recordings were also in
-the development data (no effect), and 16 of supplement test 5's 45 AF
-recordings were copies of recordings its cutoff was set on.
-
-### Recordings that can't be scored
-
-A 10 s ECG is left unscored, with no AF call, if fewer than 6 usable RR
-intervals are detected. The tests treat these as missing and leave them
-out of every rate, and their counts are reported above. For test 9,
-counting the unscored as wrong (4 missed AF, 2 PAC false alarms) gives
-sensitivity 97.8% instead of 98.4%, and PAC false alarms 9.8% instead of
-9.5%. In use, an unscored recording should be read by a person.
-
-### Sample size
-
-No sample size was calculated before the tests; every qualifying recording
-was used. The confidence intervals show the precision achieved. Test 9's
-sensitivity (671 AF) is known to within about ±1 percentage point (95% CI
-97.1–99.1%), and its PAC false alarm rate (537 PAC) to within about ±2.5
-points (7.3–12.3%), enough to separate it clearly from the previous
-model's 21.0% (17.8–24.7%). The comparison with doctors rests on only 13
-AF cases, and the subgroup estimates below (as few as 56 recordings in
-some cells) are only rough.
-
-### Development and test populations
-
-| Data | Recordings | Age, median (IQR) | Female |
-|---|---|---|---|
-| CPSC 2018 + extra (development) | 2167 | 63 (48–74) | 53% |
-| PTB-XL (development) | 3249 | 70 (56–79)* | 54% |
-| Chapman-Shaoxing (development) | 5568 | 66 (52–77) | 48% |
-| SPH test 9 | 15,113 | 48 (37–59) | 45% |
-| Ningbo test 11 | 2540 | 63 (48–75) | 49% |
-| CODE-15% part 0, test 11 | 18,851 | 53 (36–70) | 61% |
-| CODE test set, test 11 | 793 | 55 (43–68) | 61% |
-| CODE-15% part 1, test 12 | 18,875 | 54 (37–70) | 60% |
-| CODE-15% part 3, test 17 | 18,883 | 54 (36–70) | 60% |
-| MIMIC-IV-ECG, test 18 | 2950 | not recorded† | not recorded† |
-
-\* 102 PTB-XL ages are missing or recorded only as "over 89".
-† MIMIC-IV-ECG holds no age or sex. They are in the separate,
-credentialed MIMIC-IV clinical database, which this study didn't use, so
-test 18's age and sex mix is unknown.
-
-How SPH differs from the development data:
-
-- **Place and time.** One tertiary hospital in northern China (Jinan),
-  2019–2020; development came from several hospitals in China (CPSC,
-  Shaoxing) and one German institute (PTB-XL, 1984–2001).
-- **Labels.** SPH's AHA statements come from physicians' reports for each
-  ECG; development labels were diagnosis codes (CPSC), cardiologist-
-  validated reports (PTB-XL) and physicians' rhythm labels (Chapman).
-- **Case mix.** AF is 4.4% of test 9 against 32% of the development units,
-  and SPH's comparison group is mostly normal ECGs from younger patients
-  (median age 46, against 67 for its AF patients).
-- **Recordings.** All at 500 Hz, but from different machines; SPH records
-  run 10–56 s and only the first 10 s were used.
-
-### Subgroups
-
-| SPH subgroup (test 9) | AF caught | PAC called AF | Normal called AF | AUC |
-|---|---|---|---|---|
-| All | 98.4% (97–99%), n=671 | 9.5% (7–12%), n=537 | 0.1%, n=13,905 | 0.9958 |
-| Female | 97.6% (95–99%), n=251 | 11.6% (8–17%), n=216 | 0.1%, n=6284 | 0.9977 |
-| Male | 98.8% (97–99%), n=420 | 8.1% (6–12%), n=321 | 0.1%, n=7621 | 0.9946 |
-| Age 18–49 | 100% (94–100%), n=56 | 10.6% (6–18%), n=94 | 0.1%, n=8091 | 0.99998* |
-| Age 50–64 | 98.7% (96–100%), n=228 | 9.9% (6–16%), n=131 | 0.0%, n=4115 | 0.9982 |
-| Age 65–79 | 97.6% (95–99%), n=289 | 7.1% (4–11%), n=212 | 0.2%, n=1478 | 0.9927 |
-| Age 80+ | 99.0% (94–100%), n=98 | 13.0% (8–21%), n=100 | 0.5% (0–3%), n=221 | 0.9917 |
-
-\* 7 of 458,360 AF–non-AF pairs ranked the wrong way round; shown to 5
-decimals because it rounds to 1.0000. Every subgroup's AUC is
-inflated by the same normal-only comparison group as test 9's.
-
-- **AF detection holds across sex and age**: sensitivity is 97.6–100% in
-  every group, with overlapping intervals.
-- **Possible gaps, too small to confirm:** PAC false alarms are a little
-  higher in women (11.6% vs 8.1%) and in patients over 80 (13.0%). None
-  of these differences is outside its interval.
-- **Who is underrepresented.** The model was tested on adults at two
-  hospitals in China (SPH, Ningbo) and in Brazilian public primary care
-  (CODE-15% and the CODE test set). Its development data adds other
-  Chinese hospitals and one German institute; earlier versions were also
-  tested on US data (supplement). No dataset records ethnicity, so
-  performance in African, South Asian, Indigenous and many other
-  populations is unknown, as it is in children, ambulance or wearable
-  settings, and on most ECG machines. The subgroup results above are for
-  SPH only.
+The TRIPOD+AI items (Collins et al. 2024) that describe the data rather
+than the system (sources, eligibility, flow of recordings, unscored
+recordings, sample size, populations and subgroups) are in
+[supplement S13](SUPPLEMENT.md#s13-reporting-details-for-the-main-tests-tripodai)
+for tests 9, 11, 12, 17 and 18, and in
+[supplement S9](SUPPLEMENT.md#s9-reporting-details-for-the-supplementary-tests)
+for the others. In short: every recording that met each test's label
+rules was used (test 18: one per patient, drawn at random); recordings
+with fewer than 6 usable RR intervals are left unscored and reported
+(0.04% at SPH, 5.6–5.7% in CODE-15%, where many recordings are 7 s); no
+sample size was calculated in advance; and AF detection at SPH held
+across sex and age groups (sensitivity 97.6–100%). This section keeps
+what is needed to rebuild and run the model.
 
 ### Final model specification
 
@@ -1443,86 +1322,77 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
 
 ## 10. Limitations
 
+**Evaluation design**
+
 - Test 9's and test 11's SPH comparison group was PACs and ECGs read as
-  entirely normal, with no other abnormal ECGs, so the 0.1% false-alarm
-  rate on normal ECGs and every model's SPH AUC are optimistic (spectrum
-  bias). For the same reason test 11's pre-specified primary (overall
-  AUC within 0.01 of each network) was easy to meet; test 18's AF-vs-PAC
-  comparison is the informative one.
-- The released model (the fix of test 12 plus "needs review") has had
-  fresh tests on PAC recordings only at one US hospital with machine
-  labels (MIMIC-IV-ECG, tests 14–16 and 18) and on 447 INCART Holter
-  crops from 14 patients (test 13). The SPH, Ningbo and doctor results
-  are for the earlier version.
-- Atrial premature beats are the model's weak point: about 1 in 10 PAC
-  recordings at SPH and 1 in 4 at Ningbo is called AF, and both neural
-  networks do clearly better (test 11).
-- PAC false alarms vary by hospital (9.5% at SPH, 24.5% at Ningbo), and
-  PTB-XL was the hardest development source (94.9% sensitivity), so
-  results may be worse at other sites.
-- The comparison with doctors ([supplement S12](SUPPLEMENT.md#s12-test-11-against-doctors)) rests on 13 AF cases.
+  entirely normal, so the 0.1% false-alarm rate on normal ECGs and every
+  model's SPH AUC are optimistic (spectrum bias), and test 11's
+  pre-specified primary (overall AUC within 0.01 of each network) was
+  easy to meet. Test 18's AF-vs-PAC comparison is the informative one.
+- The released model (the test 12 fix plus "needs review") has had fresh
+  tests on PAC recordings only at one US hospital with machine labels
+  (MIMIC-IV-ECG, tests 14–16 and 18) and on 447 INCART Holter crops from
+  14 patients (test 13). The SPH, Ningbo and doctor results
+  ([supplement S12](SUPPLEMENT.md#s12-test-11-against-doctors), 13 AF
+  cases) are for the earlier version.
+- Public ECG releases repeat recordings. The duplicate check was run
+  after the tests: 4 Ningbo test recordings were also in the development
+  data (harmless), but 16 of supplement test 5's 45 AF recordings were
+  copies of recordings its cutoff was set on
+  ([supplement S13](SUPPLEMENT.md#duplicate-recordings)).
+
+**The comparison with neural networks**
+
 - That the gap lies in the features rests on an analysis after the tests,
-  on data already used: one GAM and one boosted-tree model, with fixed
-  untuned settings. A tuned black box on the same 11 inputs might do a
-  little better, though on development data neither model gained more
-  than 0.001 in AUC.
+  on data already used: one GAM and one boosted-tree model with fixed,
+  untuned settings. A tuned model on the same 11 inputs might do a little
+  better, though on development data neither gained more than 0.001 in
+  AUC.
 - The same-data CNN is one architecture, fixed in advance and not tuned,
-  so its results don't show how much a black box could gain at best. The
-  tests used one training run (seed 0). Five more runs after the tests
-  (seeds 1–5, AUC only) left test 18's result unchanged (every gap
-  between −0.0260 and −0.0299, every interval below 0), but on CODE-15%
-  seed 0 was at the small end of the gap (seeds 1–5: −0.0079 to
-  −0.0134).
-- Recordings whose P waves can't be measured (fewer than 3 usable
-  regular beats) can't be called reliably: after the test 12 fix, 76% of
-  such non-AF recordings were still called AF. Since test 17 they get
-  "needs review" (1.6% of recordings in primary care, including 4% of
-  AF). That makes the uncertainty honest but doesn't remove the work: a
-  person still has to read them, and slightly more recordings need a
-  look than before (test 17). And 5.6–5.7%
-  of CODE-15% recordings (many 7 s long) couldn't be scored at all.
+  so it doesn't bound what a black box could gain. The tests used one
+  training run (seed 0). Five more runs after the tests (seeds 1–5, AUC
+  only) left test 18's result unchanged (every gap between −0.0260 and
+  −0.0299, every interval below 0), but on CODE-15% seed 0 was at the
+  small end of the gap (seeds 1–5: −0.0079 to −0.0134).
+
+**The pipeline**
+
+- PAC false alarms vary by site (9.5% at SPH, 24.5% at Ningbo), and
+  PTB-XL was the hardest development source (94.9% sensitivity).
 - AF on a regular rhythm is mostly missed (3 of 11 at SPH, 3 of 21 in
-  CODE-15%), where the CNN catches most of it. CODE-15%'s label rule can
-  count such AF as not-AF, so the CODE-15% comparison may understate the
-  gap between this model and the CNN.
-- At a US hospital (MIMIC-IV-ECG, supplement tests 14–16) the model
-  caught only about 84% of AF, missing slow AF most (28% under 60 beats a
-  minute, 7% above 100). But MIMIC's AF labels are the ECG machine's,
-  not a doctor's
-  ([supplement](SUPPLEMENT.md#why-the-model-misses-af-at-the-us-hospital-mimic-iv-ecg)).
-  In a pre-specified label check, when another ECG within 24 hours also
-  showed AF, the model caught **94.3%** of AF (545 recordings; 92.5% under
-  80 a minute), against 75.8% when only sinus rhythm was recorded nearby
+  CODE-15%), where the CNN catches most of it; the rhythm features
+  look for irregular RR intervals. CODE-15%'s label rule can count such
+  AF as not-AF, so the CODE-15% comparison may understate the gap.
+- When P waves can't be measured (fewer than 3 usable regular beats) the
+  atrial features carry no information: after the test 12 fix, 76% of
+  such non-AF recordings were still called AF. "Needs review" (test 17)
+  routes them to a person (1.6% of recordings in primary care, including
+  4% of AF) rather than solving them. A further 5.6–5.7% of CODE-15%
+  recordings (many 7 s long) have too few beats to score.
+- On MIMIC-IV-ECG the model caught about 84% of the machine's AF labels,
+  missing slow AF most (supplement tests 14–16). Where another ECG within
+  24 hours confirmed AF it caught **94.3%** (545 recordings), so much of
+  the gap is probably label error, though confirmed AF is also likely
+  easier AF
   ([supplement](SUPPLEMENT.md#better-labels-is-the-machines-af-confirmed-by-the-patients-other-ecgs)).
-  So much of the gap is probably label error, though confirmed AF is
-  also likely easier AF; only cardiologist labels, which need
-  credentialed access, can settle it. A blinded cardiologist re-read of
-  300 of test 18's recordings (150 per machine label, drawn at random),
-  with a second cardiologist independently reading 100 of them so the
-  readers' agreement can be reported, is planned. Its sample and analysis
-  are fixed in [`afib_reread.py`](afib_reread.py) and
-  [`results/reread_sample.csv`](results/reread_sample.csv), committed
-  before any recording is read. It was planned after test 18's results
-  were known (results 19 November 2026, plan 9 December), so it is
-  pre-specified for the readings, not for test 18 itself. The readers see
-  ECG images rendered from MIMIC-IV-ECG, which is open access under the
-  Open Database License. A fix adding per-beat P-wave
-  presence caught more AF (82.5% → 84.6%) but raised PAC false alarms by
-  more than its pre-set limit allowed, so it wasn't adopted (supplement,
-  test 16).
-- Public ECG releases repeat recordings: 4 of Ningbo's test recordings
-  were also in the development data (Chapman), harmlessly, but 16 of
-  supplement test 5's 45 AF recordings were copies of CPSC 2018
-  recordings its cutoff was set on (see *Duplicate recordings*). The
-  check was run after the tests.
-- The model needs all 12 leads, and leaves out atrial flutter (handled
-  by a separate model in the supplement).
-- The probabilities are not calibrated risks: on SPH they're too cautious
-  in the middle range (a predicted 15% is AF 62% of the time), and
-  calibration varies by hospital.
-- It is a research prototype, tested only on recordings collected in
-  the past, and it isn't cleared for clinical diagnosis. It hasn't been
-  tested prospectively.
+  A per-beat P-wave fix caught more AF (82.5% → 84.6%) but broke its
+  pre-set PAC limit and wasn't adopted (test 16). A blinded cardiologist
+  re-read of 300 test 18 recordings (150 per machine label, at random;
+  a second reader on 100) is planned, with sample and analysis fixed in
+  [`afib_reread.py`](afib_reread.py) and
+  [`results/reread_sample.csv`](results/reread_sample.csv) before any
+  reading. It was planned after test 18's results (19 November 2026;
+  plan 9 December), so it is pre-specified for the readings only. The
+  readers see images rendered from MIMIC-IV-ECG (Open Database License).
+
+**Scope**
+
+- The model needs all 12 leads and 10 s, and leaves out atrial flutter
+  (a separate model in the supplement). Its probabilities are not
+  calibrated risks (on SPH a predicted 15% is AF 62% of the time), and
+  calibration varies by site.
+- It is a research prototype, tested only retrospectively, and not
+  cleared for clinical use.
 
 ## 11. Running it
 
