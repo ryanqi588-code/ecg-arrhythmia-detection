@@ -24,9 +24,9 @@ find and fix.
 2. **Where it falls short, and why** ([sections 4](#4-test-11-against-two-neural-networks)
    and [5](#5-features-or-linearity-after-the-tests)): it ranks AF against
    atrial premature beats worse than two neural networks, and a GAM and
-   boosted trees on the same 11 inputs do no better. The limit is how
-   atrial activity is measured, not the classifier, which says where to
-   work next.
+   boosted trees on the same 11 inputs do no better. If the gap holds on
+   doctors' labels, the limit is how atrial activity is measured, not the
+   classifier, which says where to work next.
 3. **Error analysis as a design method** ([section 6](#6-error-analysis-as-a-design-method-tests-11-12-and-17)):
    a failure found in test 11 was traced through the inputs to one rule,
    fixed on used data, and the fix confirmed on new data (test 12).
@@ -40,15 +40,21 @@ networks in one place: telling AF from atrial premature beats (PACs). It
 ranks AF against PACs worse than two networks, one published and one
 trained on the same data. This was seen first on doctor-labelled
 Chinese hospital ECGs (SPH, after test 11: about three times the ranking
-errors for the earlier model, about twice for the released one) and then pre-specified and confirmed on new US patients against
+errors for the earlier model; for the released model the SPH difference
+is not statistically clear) and then pre-specified and confirmed on new US patients against
 the ECG machine's labels (test 18, 1.4 times the ranking errors; not
-confirmed on the subset whose AF another ECG supports). The shortfall
-lies in the features, not in the model being linear or interpretable:
-after the tests, an interpretable non-linear model (a GAM) and a black
-box (boosted trees) on the same 11 inputs did no better
-([section 5](#5-features-or-linearity-after-the-tests)). So
-this measures the cost of these features, not of interpretability in
-general. Three limits apply:
+confirmed on the subset whose AF another ECG supports). After the
+tests, an interpretable non-linear model (a GAM) and a black box
+(boosted trees) on the same 11 inputs did no better
+([section 5](#5-features-or-linearity-after-the-tests)). So if the gap
+is real, it lies in the features, not in the model being linear or
+interpretable, and measures the cost of these features, not of
+interpretability in general. But the clear gap appears only against
+test 18's machine labels; on SPH's doctor labels (released model) and on
+test 18's 159 confirmed-AF recordings the logistic model is within
+0.008 of both networks, with intervals that include 0. A blinded
+cardiologist re-read of test 18 is planned to settle it. Three limits
+apply:
 
 - **Test 18's labels are the ECG machine's, not a doctor's.** Computer
   ECG interpretation is known to misread rhythm, and to over-call AF in
@@ -62,9 +68,10 @@ general. Three limits apply:
 - **The SPH and doctor comparisons used an earlier version** of the
   model (commit `d8c5ce2`), not the one this repository releases.
   Re-scored after the fact (not fresh data), the released model's SPH
-  AF-vs-PAC AUC is 0.9908 against 0.9955 (CNN) and 0.9960 (Ribeiro):
-  about twice the ranking errors, and both differences' intervals
-  include 0.
+  AF-vs-PAC AUC is 0.9908 against 0.9955 (CNN) and 0.9960 (Ribeiro).
+  Both differences' intervals include 0, so for the released model the
+  SPH gap is not statistically clear and isn't evidence for the claim
+  (the point estimates are about twice the ranking errors).
 - **The released model's false-alarm rate on PACs hasn't been measured
   on fresh doctor-labelled data** (see *Which model these numbers
   describe*, below).
@@ -133,21 +140,24 @@ it caught 98.8% of SPH AF and called 8.9% of SPH and 25.2% of Ningbo PAC
 recordings AF, close to the tested version's 98.4%, 9.5% and 24.5%.
 Its SPH AF-vs-PAC AUC, re-scored the same way, is 0.9908 against the
 networks' 0.9955 (CNN) and 0.9960 (Ribeiro), differences −0.0047 (95% CI
-−0.0111 to +0.0015) and −0.0051 (−0.0110 to +0.0005): about twice the
-ranking errors, against about three times for the earlier model
+−0.0111 to +0.0015) and −0.0051 (−0.0110 to +0.0005). Both intervals
+include 0, so this difference is not statistically clear: the point
+estimates are about twice the ranking errors, against about three times
+for the earlier model, but they don't support the claim on their own
 ([`afib_nonlinear_posthoc.py`](afib_nonlinear_posthoc.py)).
 
 **Conclusion.** The interpretable model's real weakness is atrial
 premature beats (PACs): it ranks AF against PACs worse than either
 network and makes more PAC false alarms. First seen after test 11 (about
-three times the ranking errors at SPH for the earlier model, about twice
-for the released one), this was then pre-specified and confirmed on
+three times the ranking errors at SPH for the earlier model; for the
+released model the SPH difference is not statistically clear), this was then pre-specified and confirmed on
 2950 new patients at a US hospital (test 18), where the gap was smaller
 (1.4 times the ranking errors). That confirmation rests on the ECG
 machine's labels: on the 159 AF recordings that another ECG of the same
 patient supports, the gap shrinks and its intervals include 0. A GAM
 and boosted trees on the same inputs did no better (after the tests), so
-the weakness is in the features, not the linear form. Its overall
+if the gap holds on doctors' labels, the weakness is in the features,
+not the linear form. Its overall
 AUC is close to theirs only because normal ECGs, which every model gets
 right, make up most of the data. The gap is clearest on recordings with
 atrial premature complexes alone (8.1% called AF against 2.6% and 1.3%).
@@ -643,7 +653,8 @@ pool the 1500 were drawn from. The data are left as tested.
 
   **Confirmed against both networks, on machine labels.** The gap is
   smaller than SPH's: 1.4 times the ranking errors, not about 3 times
-  (the earlier model's SPH figure; the released model's is about 2). MIMIC's labels
+  (the earlier model's SPH figure; the released model's SPH difference is
+not statistically clear). MIMIC's labels
   are the ECG machine's, and on the 159 AF recordings confirmed by
   another AF ECG of the patient within 24 hours the differences shrink
   and their intervals include 0 (−0.0043, −0.0168 to +0.0102 against the
@@ -651,8 +662,8 @@ pool the 1500 were drawn from. The data are left as tested.
   may come from doubtful machine labels. SPH's labels came from
   physicians and showed a larger gap, which argues against doubtful
   labels explaining all of it, but that was the earlier model: re-scored,
-  the released model's SPH gap is about twice the ranking errors and its
-  intervals include 0, so this argument is weaker than it looks; and the confirmed-AF group (159) is small, so its
+  the released model's SPH difference is not statistically clear (both
+  intervals include 0), so this argument is weaker than it looks; and the confirmed-AF group (159) is small, so its
   interval is wide. Used MIMIC data (tests 14 and 15, shown in the plan)
   had already pointed the same way.
 - **PAC false alarms depend heavily on the hospital** for every model:
@@ -696,8 +707,8 @@ little, and it is for the earlier model.
 
 ## 5. Features or linearity? (after the tests)
 
-This is the paper's main engineering result: it locates the shortfall.
-Is the AF-vs-PAC gap the price of an interpretable model, or of these
+This is the paper's main engineering result: it locates the shortfall,
+if the shortfall is real. Is the AF-vs-PAC gap the price of an interpretable model, or of these
 particular features? A logistic model is both linear and limited to its
 inputs, so two models were fitted on the released model's 11 inputs
 and development data, after all the tests
@@ -718,17 +729,29 @@ Neither closes the gap. On test 18's recordings boosted trees are 0.0007
 above the logistic model (95% CI −0.0049 to +0.0063) and still 0.0263
 below the CNN (−0.0367 to −0.0158); the GAM is 0.0006 below the logistic
 model. On SPH all three are within 0.0006 of each other. So a more
-flexible model gets nothing more out of these 11 numbers: what separates
-AF from PACs better is in the waveform the networks see and the features
-don't capture. The cost measured here is of these features, not of
-interpretability itself, which is the distinction Rudin (2019) draws;
-a richer interpretable model would need better features, not a more
-flexible form. The refitted logistic model reproduces the released
+flexible model gets nothing more out of these 11 numbers.
+
+What that means depends on whether the gap to the networks is real. Read
+the table by row: on SPH and on the 159 confirmed-AF recordings, the
+logistic model is within 0.006 (SPH) and 0.008 (confirmed AF) of both networks, and its
+differences from them have intervals that include 0 (SPH: CNN −0.0111
+to +0.0015, Ribeiro's −0.0110 to +0.0005; confirmed AF: −0.0168 to
++0.0102 and −0.0191 to +0.0035). The clear gap appears only on test 18's machine labels, which
+over-call AF. **If the gap holds on doctors' labels**, what separates AF
+from PACs better is in the waveform the networks see and the features
+don't capture: the cost is of these features, not of interpretability
+itself (the distinction Rudin 2019 draws), and a richer interpretable
+model would need better features, not a more flexible form. If it
+doesn't, the networks may partly be fitting the ECG machine's errors,
+and the features may be closer to the networks than test 18 suggests.
+The planned cardiologist re-read of test 18 decides between the two;
+until then this section shows only that the classifier isn't the
+limit. The refitted logistic model reproduces the released
 model's probabilities exactly on both sets.
 
-**Where to work next.** The bottleneck is how atrial activity is
-measured, so a better classifier on these features won't help, and
-better atrial features might. This project's own results point to three
+**Where to work next.** If the gap holds, the bottleneck is how atrial
+activity is measured: a better classifier on these features won't help
+either way, and better atrial features might. This project's own results point to three
 places:
 
 - **The premature beats' own P waves.** The P-wave features look only at

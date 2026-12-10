@@ -229,7 +229,7 @@ def numbers():
     ratios = [(1 - a_["logistic"]) / (1 - a_[m]) for m in ["cnn", "ribeiro"]]
     assert all(1.75 <= r < 2.5 for r in ratios), ratios          # "about twice"
     assert lc.hi > 0 and lr.hi > 0                                # "both differences' intervals include 0"
-    add("Which model", "released model's SPH ranking-error ratio", "about twice the ranking errors, against about three times",
+    add("Which model", "released model's SPH ranking-error ratio", "the point estimates are about twice the ranking errors, against about three times",
         "afib_nonlinear_posthoc.csv")
     bl, bc = get("MIMIC (test 18)", "AF vs PAC", "boosted - logistic"), get("MIMIC (test 18)", "AF vs PAC", "boosted - cnn")
     add("Features or linearity", "boosted trees on test 18",
