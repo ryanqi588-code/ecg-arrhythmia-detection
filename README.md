@@ -1202,11 +1202,16 @@ tests 12 and 17 keep the old rule, to reproduce past results. The probabilities 
   So much of the gap is probably label error, though confirmed AF is
   also likely easier AF; only cardiologist labels, which need
   credentialed access, can settle it. A blinded cardiologist re-read of
-  300 of test 18's recordings (150 per machine label, drawn at random) is
-  planned; its sample and analysis are fixed in
-  [`afib_reread.py`](afib_reread.py) and
+  300 of test 18's recordings (150 per machine label, drawn at random),
+  with a second cardiologist independently reading 100 of them so the
+  readers' agreement can be reported, is planned. Its sample and analysis
+  are fixed in [`afib_reread.py`](afib_reread.py) and
   [`results/reread_sample.csv`](results/reread_sample.csv), committed
-  before any recording is read. A fix adding per-beat P-wave
+  before any recording is read. It was planned after test 18's results
+  were known (results 19 November 2026, plan 9 December), so it is
+  pre-specified for the readings, not for test 18 itself. The readers see
+  ECG images rendered from MIMIC-IV-ECG, which is open access under the
+  Open Database License. A fix adding per-beat P-wave
   presence caught more AF (82.5% → 84.6%) but raised PAC false alarms by
   more than its pre-set limit allowed, so it wasn't adopted (supplement,
   test 16).

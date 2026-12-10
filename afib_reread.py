@@ -3,12 +3,19 @@
 Test 18 confirmed the AF-vs-PAC gap on the ECG machine's labels only. This
 re-reads a random sample of its recordings so the comparison can be
 repeated on a cardiologist's labels. Everything below is fixed in this file
-and the sample is committed before any recording is read.
+and the sample is committed before any recording is read. The plan was
+made after test 18's results were known (results 36e30aa, 19 Nov 2026;
+plan 72ad448, 9 Dec 2026; second reader added before any reading), so it
+is pre-specified for the readings, not for test 18.
 
 Sample. From test 18's 2950 scored recordings (979 machine-labelled AF,
 1971 machine-labelled PAC, one per patient), 150 drawn at random from each
 machine label (seed 18), 300 in all. Not chosen by model output or by
 where the models disagree, which would bias the comparison.
+Second reader: 100 of the 300 (50 per machine label, drawn at random,
+seed 19) are read again by a second cardiologist, independently and
+blinded to the first reader's readings, with their own IDs (S001-S100)
+and reading order, so the two readers' agreement can be reported.
 
 Reading. Each recording is shown as a standard 12-lead ECG (3 x 4 at
 25 mm/s and 10 mm/mV, with a 10 s lead II rhythm strip), named only by a
@@ -38,13 +45,21 @@ Analysis (fixed now; run with `analyse` once the form is filled in):
   Secondary: the share of machine AF the reader calls AF (and of machine
   PAC the reader calls sinus with PACs), with Wilson intervals; the same
   AUC differences unweighted, and on "certain" readings only.
+  Agreement (the 100 read twice): percent agreement and Cohen's kappa,
+  for AF against everything else and over all six rhythm categories,
+  with 95% intervals by bootstrap (2000 resamples, seed 0). The first
+  reader's readings stay the reference for the primary analysis whatever
+  the agreement; there is no adjudication.
 With 150 per label the interval will be wide; a result that includes 0
 won't show the gap is absent.
 
     python afib_reread.py sample     # writes results/reread_sample.csv (commit it before reading)
-    python afib_reread.py export     # writes reread_packet/: one PNG per ECG and reading_form.csv
-    python afib_reread.py analyse reread_packet/reading_form.csv   # after the readings come back
-reread_packet/ is gitignored: give the reader that folder only.
+    python afib_reread.py export     # writes reread_packet/reader1/ and reread_packet/reader2/
+    python afib_reread.py analyse reread_packet/reader1/reading_form.csv [reread_packet/reader2/reading_form.csv]
+reread_packet/ is gitignored: give each reader only their own folder.
+MIMIC-IV-ECG is open access under the Open Database License (ODbL 1.0);
+the images are works produced from it, and each packet carries the
+notice and citation the licence and PhysioNet ask for.
 """
 
 from outputs import write_path      # committed outputs go to rerun/ unless --force
@@ -58,6 +73,11 @@ SAMPLE = "results/reread_sample.csv"
 PACKET = "reread_packet"
 N_PER_LABEL = 150
 SEED = 18
+N2_PER_LABEL = 50               # second reader
+SEED2 = 19
+NOTICE = ("These ECGs contain information from MIMIC-IV-ECG (Gow et al. 2023, PhysioNet, "
+          "https://doi.org/10.13026/4nqg-sb35), which is made available under the Open Database License (ODbL) v1.0: "
+          "https://opendatacommons.org/licenses/odbl/1-0/\n")
 RHYTHMS = ["AF", "atrial flutter", "sinus rhythm with PACs", "sinus rhythm", "other", "can't interpret"]
 MODELS = {"interpretable": "prob_interp", "CNN": "prob_cnn", "Ribeiro": "prob_ribeiro"}
 LEAD_GRID = [["I", "AVR", "V1", "V4"], ["II", "AVL", "V2", "V5"], ["III", "AVF", "V3", "V6"]]
@@ -76,8 +96,15 @@ def sample():
     s.insert(0, "reading_id", [f"R{i + 1:03d}" for i in range(len(s))])
     s["path"] = s.record.map(paths)
     s = s[["reading_id", "record", "patient", "path", "label", "stratum_size"]].rename(columns={"label": "machine_label"})
+    # The second reader: 50 per machine label from the 300, in a reading order of their own.
+    rng2 = np.random.default_rng(SEED2)
+    pick = np.concatenate([rng2.choice(np.flatnonzero((s.machine_label == lab).values), N2_PER_LABEL, replace=False)
+                           for lab in ["A", "PAC"]])
+    s["reader2_id"] = ""
+    s.loc[rng2.permutation(pick), "reader2_id"] = [f"S{i + 1:03d}" for i in range(len(pick))]
     s.to_csv(write_path(SAMPLE), index=False)
-    print(s.machine_label.value_counts().to_dict(), "written to", SAMPLE)
+    print(s.machine_label.value_counts().to_dict(), "written to", SAMPLE,
+          "; second reader:", s[s.reader2_id != ""].machine_label.value_counts().to_dict())
 
 
 def plot_ecg(sig, fs, out):
@@ -114,19 +141,51 @@ def plot_ecg(sig, fs, out):
 
 def export():
     from afib_mimic_select import MIMIC_DIR, load_mimic
-    s = pd.read_csv(SAMPLE)
-    os.makedirs(PACKET, exist_ok=True)
-    for r in s.itertuples():
-        sig, fs = load_mimic(f"{MIMIC_DIR}/{r.path}")
-        plot_ecg(sig, fs, f"{PACKET}/{r.reading_id}.png")
-    form = s[["reading_id"]].assign(rhythm="", confidence="", comment="")
-    form.to_csv(f"{PACKET}/reading_form.csv", index=False)
-    with open(f"{PACKET}/INSTRUCTIONS.txt", "w") as f:
-        f.write("For each ECG (R001.png ...), fill in its row of reading_form.csv:\n"
-                f"  rhythm: one of {' | '.join(RHYTHMS)}\n"
-                "  confidence: certain | probable\n  comment: optional\n"
-                "Each image is a 10 s 12-lead ECG at 25 mm/s and 10 mm/mV. Please read each on its own merits.\n")
-    print(f"{len(s)} ECGs and reading_form.csv written to {PACKET}/")
+    s = pd.read_csv(SAMPLE, keep_default_na=False)
+    for reader, col in [("reader1", "reading_id"), ("reader2", "reader2_id")]:
+        k = s[s[col] != ""].sort_values(col)
+        out = f"{PACKET}/{reader}"
+        os.makedirs(out, exist_ok=True)
+        for r in k.itertuples():
+            sig, fs = load_mimic(f"{MIMIC_DIR}/{r.path}")
+            plot_ecg(sig, fs, f"{out}/{getattr(r, col)}.png")
+        k[[col]].rename(columns={col: "reading_id"}).assign(rhythm="", confidence="", comment="").to_csv(
+            f"{out}/reading_form.csv", index=False)
+        with open(f"{out}/INSTRUCTIONS.txt", "w") as f:
+            f.write(f"For each ECG ({k[col].iloc[0]}.png ...), fill in its row of reading_form.csv:\n"
+                    f"  rhythm: one of {' | '.join(RHYTHMS)}\n"
+                    "  confidence: certain | probable\n  comment: optional\n"
+                    "Each image is a 10 s 12-lead ECG at 25 mm/s and 10 mm/mV. Please read each on its own merits, "
+                    "without discussing them with anyone else reading this set.\n\n" + NOTICE)
+        print(f"{len(k)} ECGs and reading_form.csv written to {out}/")
+
+
+def kappa(a, b):
+    cats = sorted(set(a) | set(b))
+    po = np.mean(a == b)
+    pe = sum(np.mean(a == c) * np.mean(b == c) for c in cats)
+    return (po - pe) / (1 - pe) if pe < 1 else np.nan
+
+
+def agreement(form1_path, form2_path):
+    s = pd.read_csv(SAMPLE, keep_default_na=False)
+    f1 = pd.read_csv(form1_path).rename(columns={"rhythm": "r1"})
+    f2 = pd.read_csv(form2_path).rename(columns={"reading_id": "reader2_id", "rhythm": "r2"})
+    d = s.merge(f1[["reading_id", "r1"]], on="reading_id").merge(f2[["reader2_id", "r2"]], on="reader2_id")
+    assert len(d) == 2 * N2_PER_LABEL and d.r2.notna().all(), "second reader's form incomplete"
+    print("reader 1 by reader 2:")
+    print(pd.crosstab(d.r1, d.r2).to_string())
+    rng = np.random.default_rng(0)
+    rows = []
+    for what, a, b in [("AF vs everything else", (d.r1 == "AF").values, (d.r2 == "AF").values),
+                       ("all six categories", d.r1.values, d.r2.values)]:
+        boots = [(np.mean(a[i] == b[i]), kappa(a[i], b[i])) for i in (rng.integers(0, len(d), len(d)) for _ in range(2000))]
+        lo, hi = np.nanpercentile(np.array(boots), [2.5, 97.5], axis=0)
+        rows.append({"agreement": what, "n": len(d), "percent agreement": np.mean(a == b), "pa lo": lo[0], "pa hi": hi[0],
+                     "kappa": kappa(a, b), "kappa lo": lo[1], "kappa hi": hi[1]})
+    out = pd.DataFrame(rows)
+    out.to_csv(write_path("results/afib_reread_agreement.csv"), index=False)
+    print(out.round(3).to_string(index=False))
 
 
 def analyse(form_path):
@@ -183,4 +242,9 @@ def analyse(form_path):
 
 
 if __name__ == "__main__":
-    {"sample": sample, "export": export}.get(sys.argv[1], lambda: analyse(sys.argv[2]))()
+    if sys.argv[1] == "analyse":
+        analyse(sys.argv[2])
+        if len(sys.argv) > 3:
+            agreement(sys.argv[2], sys.argv[3])
+    else:
+        {"sample": sample, "export": export}[sys.argv[1]]()
