@@ -1034,10 +1034,13 @@ bundle of the history, with checksums
 ([`export_registration_evidence.py`](export_registration_evidence.py)).
 Releases of this repository are archived on Zenodo
 ([doi:10.5281/zenodo.24238489](https://doi.org/10.5281/zenodo.24238489), all versions). **Cite
-v1.3, [doi:10.5281/zenodo.25027576](https://doi.org/10.5281/zenodo.25027576)**
-(archived 2026-12-09 23:43 UTC), with the current title, the analyses
-after the tests and the pre-specified cardiologist re-read. Its push log
-is v1.1's, which runs to 2026-12-04 and covers every test. v1.2
+v1.4, [doi:10.5281/zenodo.25028503](https://doi.org/10.5281/zenodo.25028503)**
+(archived 2026-12-10), with the current title and structure, the
+conditional comparison with the networks and the computational cost.
+Its push log runs to 2026-12-10 and covers every test and the
+re-read plan's pushes. v1.3
+([doi:10.5281/zenodo.25027576](https://doi.org/10.5281/zenodo.25027576))
+had the previous title and the analyses after the tests; v1.2
 ([doi:10.5281/zenodo.24816738](https://doi.org/10.5281/zenodo.24816738))
 added the data download times above; v1.1 ([doi:10.5281/zenodo.24816013](https://doi.org/10.5281/zenodo.24816013))
 has the same push log without the download times; v1.0 is

@@ -14,12 +14,15 @@ keywords:
   - interpretable machine learning
   - pre-specified analysis
 version: v1.4
-doi: 10.5281/zenodo.25027576
+doi: 10.5281/zenodo.25028503
 date-released: 2026-12-10
 identifiers:
   - type: doi
+    value: 10.5281/zenodo.25028503
+    description: "v1.4 (cite this version: engineering-first structure; conditional comparison with the networks; computational cost)"
+  - type: doi
     value: 10.5281/zenodo.25027576
-    description: "v1.3 (cite this version: new title; the analyses after the tests; the pre-specified cardiologist re-read)"
+    description: "v1.3"
   - type: doi
     value: 10.5281/zenodo.24816738
     description: "v1.2"
